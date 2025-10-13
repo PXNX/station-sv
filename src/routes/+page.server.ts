@@ -83,6 +83,7 @@ async function searchStationsInDB(
 		toilets?: boolean;
 		toiletsAtNight?: boolean;
 		outlets?: boolean;
+		wifi?: boolean;
 	}
 ) {
 	try {
@@ -121,6 +122,10 @@ async function searchStationsInDB(
 			conditions.push(eq(stations.hasOutlets, true));
 		}
 
+		if (filters?.wifi) {
+			conditions.push(eq(stations.hasWifi, true));
+		}
+
 		// Execute query
 		const results = await db
 			.select()
@@ -155,6 +160,7 @@ function mergeStationData(dbStations: any[], photoMap: Map<string, any>): Statio
 			has_toilets: dbStation.hasToilets,
 			toilets_open_at_night: dbStation.toiletsOpenAtNight,
 			is_open_24h: dbStation.isOpen24h,
+			has_wifi: dbStation.hasWifi,
 			photoUrl: photoData ? `${photoData.photoBaseUrl}${photoData.photoPath}` : null
 		};
 	});
@@ -167,6 +173,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const filterToilets = url.searchParams.get('toilets') === 'true';
 	const filterToiletsAtNight = url.searchParams.get('toiletsAtNight') === 'true';
 	const filterOutlets = url.searchParams.get('outlets') === 'true';
+	const filterWifi = url.searchParams.get('wifi') === 'true';
 
 	if (!searchName) {
 		return {
@@ -176,7 +183,8 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 				warmSleep: filterWarmSleep,
 				toilets: filterToilets,
 				toiletsAtNight: filterToiletsAtNight,
-				outlets: filterOutlets
+				outlets: filterOutlets,
+				wifi: filterWifi
 			},
 			user: locals.user,
 			session: locals.session
@@ -189,7 +197,8 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		warmSleep: filterWarmSleep,
 		toilets: filterToilets,
 		toiletsAtNight: filterToiletsAtNight,
-		outlets: filterOutlets
+		outlets: filterOutlets,
+		wifi: filterWifi
 	});
 
 	// Fetch photos for all found stations (using German IDs)
@@ -212,7 +221,8 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			warmSleep: filterWarmSleep,
 			toilets: filterToilets,
 			toiletsAtNight: filterToiletsAtNight,
-			outlets: filterOutlets
+			outlets: filterOutlets,
+			wifi: filterWifi
 		},
 		user: locals.user,
 		session: locals.session
@@ -228,6 +238,7 @@ export const actions: Actions = {
 		const filterToilets = formData.get('toilets') === 'on';
 		const filterToiletsAtNight = formData.get('toiletsAtNight') === 'on';
 		const filterOutlets = formData.get('outlets') === 'on';
+		const filterWifi = formData.get('wifi') === 'on';
 
 		if (!name || name.length < 2) {
 			return {
@@ -242,7 +253,8 @@ export const actions: Actions = {
 			warmSleep: filterWarmSleep,
 			toilets: filterToilets,
 			toiletsAtNight: filterToiletsAtNight,
-			outlets: filterOutlets
+			outlets: filterOutlets,
+			wifi: filterWifi
 		});
 
 		// Fetch photos for all found stations (using German IDs)
