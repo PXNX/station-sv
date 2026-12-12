@@ -34,8 +34,9 @@
 		return typeof value === 'string' ? value : (value ?? '').toString();
 	}
 
-	const station = $derived(data.station);
-	const original = untrack(() => ({
+	// The page is replaced after saving, so a one-time snapshot is enough.
+	const station = untrack(() => data.station);
+	const original = {
 		has_warm_sleep: station.has_warm_sleep,
 		sleep_notes: normalize(station.sleep_notes),
 		has_outlets: station.has_outlets,
@@ -49,7 +50,7 @@
 		wifi_has_limit: station.wifi_has_limit,
 		wifi_notes: normalize(station.wifi_notes),
 		additional_info: normalize(station.additional_info)
-	}));
+	};
 
 	let form = $state({ ...original });
 
