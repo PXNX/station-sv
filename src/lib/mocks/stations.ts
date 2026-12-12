@@ -3,7 +3,7 @@
 // in-memory mock database (`MOCK_DB=1 bun run dev:mock`). They intentionally
 // cover every presentation state: all amenities known, all unknown, mixed,
 // missing photo, missing city, long names and all seven categories.
-import type { StationResult } from '#lib/types';
+import type { Station, StationResult } from '#lib/types';
 
 /**
  * Full station record as stored in the `stations` table (camelCase, like the
@@ -53,6 +53,32 @@ export function toStationResult(row: MockStationRow): StationResult {
 		photoUrl: row.photoUrl ?? null,
 		latitude: row.latitude,
 		longitude: row.longitude
+	};
+}
+
+/** Map a mock row to the full station shape used by detail pages. */
+export function toStationDetail(row: MockStationRow): Station {
+	return {
+		eva: row.eva,
+		station_id_ger: row.stationIdGER,
+		name: row.name,
+		city: row.city,
+		country: row.country,
+		has_warm_sleep: row.hasWarmSleep,
+		sleep_notes: row.sleepNotes,
+		has_outlets: row.hasOutlets,
+		outlet_notes: row.outletNotes,
+		has_toilets: row.hasToilets,
+		toilet_notes: row.toiletNotes,
+		toilets_open_at_night: row.toiletsOpenAtNight,
+		is_open_24h: row.isOpen24h,
+		opening_hours: row.openingHours,
+		has_wifi: row.hasWifi,
+		wifi_has_limit: row.wifiHasLimit,
+		wifi_notes: row.wifiNotes,
+		latitude: row.latitude,
+		longitude: row.longitude,
+		additional_info: row.additionalInfo
 	};
 }
 
@@ -288,6 +314,22 @@ export const mockStationRows: MockStationRow[] = [
 	},
 	{
 		...base,
+		eva: 8007777,
+		name: 'Teststation Alle Nein',
+		city: 'Teststadt',
+		country: 'DE',
+		category: 4,
+		hasWarmSleep: false,
+		hasOutlets: false,
+		hasToilets: false,
+		toiletsOpenAtNight: false,
+		isOpen24h: false,
+		hasWifi: false,
+		latitude: 50.1109,
+		longitude: 8.6821
+	},
+	{
+		...base,
 		eva: 8001234,
 		name: 'Bahnhof Berlin Friedrichstraße – Nordausgang mit einem außergewöhnlich langen Namen',
 		city: 'Berlin',
@@ -360,3 +402,11 @@ export const mockOperations: MockOperationsRow[] = [
 		sourceUrl: 'https://bahnvorhersage.de'
 	}
 ];
+
+/** Full detail record with every amenity known. */
+export const mockStationDetail: Station = toStationDetail(mockStationRows[0]);
+
+/** Full detail record with every amenity unknown. */
+export const mockStationDetailUnknown: Station = toStationDetail(
+	mockStationRows.find((row) => row.eva === 8002553)!
+);

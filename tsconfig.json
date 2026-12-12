@@ -25,5 +25,5 @@
 		"vite.config.ts",
 		"drizzle.config.ts"
 	],
-	"exclude": ["node_modules/**", "src/service-worker.js"]
+	"exclude": ["node_modules/**", "src/service-worker.js", "src/**/*.test.ts", "test/**"]
 }
