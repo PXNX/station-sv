@@ -48,7 +48,7 @@ export const changelog: ChangelogEntry[] = [
 			},
 			{
 				kind: 'performance',
-				text: 'The station map loads only when you open it, and the stylesheet is smaller.'
+				text: 'The station map loads only when you open it, and the stylesheet only ships the components in use.'
 			}
 		]
 	},
