@@ -13,7 +13,8 @@
 			· Community-maintained station amenities across Europe.
 		</p>
 		<div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-			<a href={resolve('/about')} class="transition-colors hover:text-white/80">Sources</a>
+			<a href={resolve('/about')} class="transition-colors hover:text-white/80">About</a>
+			<a href={resolve('/changelog')} class="transition-colors hover:text-white/80">Changelog</a>
 			<a href={resolve('/privacy-policy')} class="transition-colors hover:text-white/80">
 				Privacy
 			</a>
