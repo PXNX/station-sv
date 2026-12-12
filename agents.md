@@ -66,7 +66,7 @@ Practical hints:
 
 - `bun run check` (svelte-check), `bun run test` (Vitest), `bun run build` (Vite + adapter) and `bun run ci` (all of them).
 - Use `bun --smol run <script>` for memory-heavy runs (svelte-check, vite, tests) on smaller machines.
-- Mock data without a database: `bun run dev:mock` serves the whole app from an in-memory Postgres (PGlite) seeded with `src/lib/mocks`. Signed-in pages can be opened with the session cookie `session=mock-admin-session` (admin) or `session=mock-user-session` (regular user).
+- Mock data without a database: `bun run dev:mock` serves the whole app from an in-memory Postgres (PGlite) seeded with `src/lib/mocks`. Signed-in pages can be opened with `DEV_AUTH=admin bun run dev:mock` (administrator) or `DEV_AUTH=user bun run dev:mock` (regular user); the fake viewer is only honoured in dev.
 - Run one heavy job at a time (check, test, build) - don't run several suites in parallel.
 - Leftover dev servers from aborted runs can break the next run - check and kill strays before retrying.
 - Before pushing: `bun run check`, `bun lint`, `bun run test`, and a `bun run build`.

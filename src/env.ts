@@ -25,5 +25,10 @@ export const variables = defineEnvVars({
 		static: true,
 		description: 'Serve the app from the in-memory mock database (development only)',
 		schema: (value) => value === '1'
+	},
+	DEV_AUTH: {
+		static: true,
+		description: 'Fake a signed-in viewer in mock mode: "admin" or "user" (development only)',
+		schema: (value) => (value === 'admin' || value === 'user' ? value : null)
 	}
 });
