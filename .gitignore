@@ -2,4 +2,4 @@
 /build
 .svelte-kit
 .env
-.vercel
+.vercelnode_modules/

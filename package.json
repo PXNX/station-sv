@@ -13,9 +13,11 @@
 		"test": "bun --smol x vitest run",
 		"fmt": "bun --smol fmt --no-script --use-tabs --single-quote --print-width 100 --svelte",
 		"format": "bun run fmt",
-		"lint": "bun --smol lint --no-script"
+		"lint": "bun --smol lint --no-script",
+		"dev:mock": "MOCK_DB=1 bun --smol x vite dev --mode mock --host"
 	},
 	"devDependencies": {
+		"@electric-sql/pglite": "^0.6.3",
 		"@eslint/compat": "2.1.1",
 		"@eslint/js": "10.0.1",
 		"@iconify-json/fluent": "1.2.63",
@@ -32,7 +34,6 @@
 		"@tailwindcss/vite": "4.3.5",
 		"@types/bun": "1.4.5",
 		"@types/pg": "8.23.1",
-		"@vite-pwa/sveltekit": "1.1.0",
 		"arctic": "3.7.0",
 		"daisyui": "5.8.3",
 		"drizzle-kit": "0.31.11",
