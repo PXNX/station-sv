@@ -18,9 +18,9 @@
 		PageHeader,
 		TextField
 	} from '#lib/components/ui';
-	import type { PageData } from './$types';
+	import type { ActionData, PageData } from './$types';
 
-	let { data }: { data: PageData } = $props();
+	let { data, form: actionData }: { data: PageData; form: ActionData } = $props();
 
 	let isSubmitting = $state(false);
 	let hasSubmitted = $state(false);
@@ -138,6 +138,10 @@
 		eyebrow={data.isAdmin ? 'Administrator' : 'Community contribution'}
 		description="{station.name} · EVA {station.eva}"
 	/>
+
+	{#if actionData?.error}
+		<Alert tone="danger" class="mb-5">{actionData.error}</Alert>
+	{/if}
 
 	{#if !data.isAdmin}
 		<Alert tone={data.hasPendingEdit ? 'warning' : 'info'} class="mb-5">

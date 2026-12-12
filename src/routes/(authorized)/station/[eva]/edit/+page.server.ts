@@ -110,42 +110,42 @@ export const actions: Actions = {
 			// If user is admin, apply changes directly
 			if (locals.user.isAdmin) {
 				await db.update(stations).set(editData).where(eq(stations.eva, eva));
-				throw redirect(303, `/station/${eva}`);
-			}
-
-			// Check if user already has a pending edit for this station
-			const existingPendingEdit = await db
-				.select()
-				.from(pendingEdits)
-				.where(
-					and(
-						eq(pendingEdits.stationEva, eva),
-						eq(pendingEdits.userId, locals.user.id),
-						eq(pendingEdits.status, 'pending')
-					)
-				)
-				.limit(1);
-
-			if (existingPendingEdit.length > 0) {
-				// Update existing pending edit
-				await db
-					.update(pendingEdits)
-					.set(editData)
-					.where(eq(pendingEdits.id, existingPendingEdit[0].id));
 			} else {
-				// Create new pending edit
-				await db.insert(pendingEdits).values({
-					stationEva: eva,
-					userId: locals.user.id,
-					...editData
-				});
-			}
+				// Check if user already has a pending edit for this station
+				const existingPendingEdit = await db
+					.select()
+					.from(pendingEdits)
+					.where(
+						and(
+							eq(pendingEdits.stationEva, eva),
+							eq(pendingEdits.userId, locals.user.id),
+							eq(pendingEdits.status, 'pending')
+						)
+					)
+					.limit(1);
 
-			throw redirect(303, `/station/${eva}?submitted=true`);
+				if (existingPendingEdit.length > 0) {
+					// Update existing pending edit
+					await db
+						.update(pendingEdits)
+						.set(editData)
+						.where(eq(pendingEdits.id, existingPendingEdit[0].id));
+				} else {
+					// Create new pending edit
+					await db.insert(pendingEdits).values({
+						stationEva: eva,
+						userId: locals.user.id,
+						...editData
+					});
+				}
+			}
 		} catch (err) {
-			if (err instanceof Response) throw err;
 			console.error('Failed to submit edit:', err);
 			return fail(500, { error: 'Failed to submit edit. Please try again.' });
 		}
+
+		// Redirect outside the try block: redirect() throws in SvelteKit and must
+		// not be turned into a 500 by the catch above.
+		throw redirect(303, locals.user.isAdmin ? `/station/${eva}` : `/station/${eva}?submitted=true`);
 	}
 };
