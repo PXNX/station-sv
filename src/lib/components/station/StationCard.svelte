@@ -4,12 +4,12 @@
 	import FluentChevronRight24Regular from '~icons/fluent/chevron-right-24-regular';
 	import FluentHeart24Regular from '~icons/fluent/heart-24-regular';
 	import FluentHeart24Filled from '~icons/fluent/heart-24-filled';
-	import IconLoading from '~icons/svg-spinners/90-ring-with-bg';
 	import { getCategoryStyles } from '#lib/features/stations/categories';
 	import { shouldAnimateStationNavigation } from '#lib/features/stations/navigation';
 	import { AMENITIES } from '#lib/features/stations/amenities';
 	import PreviewImage from '#lib/components/station/PreviewImage.svelte';
 	import { favorites } from '#lib/features/favorites/state.svelte';
+	import { Spinner } from '#lib/components/ui';
 	import type { StationResult } from '#lib/types';
 
 	interface Props {
@@ -35,7 +35,7 @@
 </script>
 
 <div
-	class="sheen-card hover-lift group relative flex items-center gap-3.5 overflow-hidden rounded-2xl border p-3.5 shadow-lg shadow-black/15 hover:shadow-xl {category.surface}"
+	class="sheen-card group relative flex items-center gap-3.5 overflow-hidden rounded-2xl border p-3.5 shadow-lg shadow-black/15 transition duration-[250ms] hover:-translate-y-0.5 hover:shadow-xl {category.surface}"
 	style="view-transition-name: station-{station.eva}"
 >
 	<span class="absolute inset-y-0 left-0 w-1 {category.accent}" aria-hidden="true"></span>
@@ -58,7 +58,7 @@
 			<div class="flex items-center gap-2">
 				<h3 class="truncate text-base font-bold text-white sm:text-lg">{station.name}</h3>
 				<span
-					class="hidden shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold sm:inline {category.badge}"
+					class="badge hidden shrink-0 border px-2 py-0.5 text-[10px] font-semibold sm:inline {category.badge}"
 				>
 					{category.label}
 				</span>
@@ -73,7 +73,7 @@
 				{#each AMENITIES as amenity (amenity.key)}
 					{@const available = station[amenity.field] === true}
 					<span
-						class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold {available
+						class="badge badge-xs inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold {available
 							? 'bg-emerald-400/10 text-emerald-300'
 							: 'bg-white/[0.04] text-white/25'}"
 						title={available ? `${amenity.label}: available` : `${amenity.label}: not reported`}
@@ -93,12 +93,12 @@
 			? `Remove ${station.name} from favorites`
 			: `Add ${station.name} to favorites`}
 		title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-		class="relative z-10 grid size-9 shrink-0 place-items-center rounded-xl border transition-all duration-200 {isFavorite
+		class="btn btn-square btn-sm relative z-10 size-9 shrink-0 rounded-xl border transition-all duration-200 {isFavorite
 			? 'border-rose-400/40 bg-rose-500/15 text-rose-300'
 			: 'border-white/10 bg-white/[0.04] text-white/35 hover:border-rose-400/40 hover:text-rose-300'}"
 	>
 		{#if isFavorite}
-			<FluentHeart24Filled class="heart-pop size-5" />
+			<FluentHeart24Filled class="animate-heart-pop size-5" />
 		{:else}
 			<FluentHeart24Regular class="size-5" />
 		{/if}
@@ -110,7 +110,7 @@
 			role="status"
 			aria-label="Loading station"
 		>
-			<IconLoading class="size-5" />
+			<Spinner size="xs" />
 		</span>
 	{:else}
 		<FluentChevronRight24Regular

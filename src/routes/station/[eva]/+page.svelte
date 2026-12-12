@@ -1,6 +1,6 @@
 <!-- src/routes/station/[eva]/+page.svelte -->
 <script lang="ts">
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { browser } from '$app/env';
 	import { resolve } from '$app/paths';
 	import DetailImage from '#lib/components/station/DetailImage.svelte';
@@ -33,7 +33,11 @@
 	}
 
 	let { data }: Props = $props();
-	const { station, photos, photoBaseUrl, pdfUrl, operations } = data;
+	const station = $derived(data.station);
+	const photos = $derived(data.photos);
+	const photoBaseUrl = $derived(data.photoBaseUrl);
+	const pdfUrl = $derived(data.pdfUrl);
+	const operations = $derived(data.operations);
 
 	let selectedPhotoIndex = $state(0);
 	let toast = $state('');
@@ -77,8 +81,12 @@
 			category: station.category as StationResult['category'],
 			photoUrl: currentPhotoUrl
 		};
-		rememberStations([summary]);
-		recentlyViewed.visit(summary);
+		// These helpers read and write module state; keep them out of the
+		// reactive graph so the effect cannot re-trigger itself.
+		untrack(() => {
+			rememberStations([summary]);
+			recentlyViewed.visit(summary);
+		});
 	});
 
 	function notify(message: string) {
@@ -126,7 +134,7 @@
 </svelte:head>
 
 <div class="animate-fade-up">
-	<div class="mb-5 flex items-center justify-between gap-3">
+	<div class="mb-4 flex items-center justify-between gap-3">
 		<BackButton href={resolve('/')} label="All stations" />
 		<div class="flex gap-2">
 			<IconButton icon={FluentShare24Regular} label="Share station" onclick={shareStation} />
@@ -144,106 +152,102 @@
 		</div>
 	</div>
 
-	<!-- Identity -->
-	<div class="mb-6" style="view-transition-name: station-{station.eva}">
-		<div class="flex flex-wrap items-center gap-3">
-			<Badge class="animate-pop {category.badge}">{category.label}</Badge>
-			{#if operations?.ds100}
-				<span class="font-mono text-xs text-white/35">DS100 {operations.ds100}</span>
-			{/if}
-		</div>
-		<h1 class="mt-3 text-4xl font-bold tracking-tight text-white sm:text-5xl">{station.name}</h1>
-		{#if station.city}
-			<p class="mt-2 text-lg text-white/55">{station.city}, {station.country.toUpperCase()}</p>
-		{/if}
-	</div>
-
-	<!-- Photo -->
-	<div
-		class="relative mb-6 overflow-hidden rounded-3xl border border-white/10 bg-slate-900/60 shadow-xl shadow-black/20"
-	>
-		{#if currentPhotoUrl}
-			<DetailImage
-				src={currentPhotoUrl}
-				alt="Station photo by {photos[selectedPhotoIndex].photographer}"
-				class="h-64 w-full sm:h-96"
-			/>
-
-			{#if photos.length > 1}
-				<IconButton
-					icon={FluentChevronLeft24Regular}
-					label="Previous photo"
-					class="absolute top-1/2 left-3 -translate-y-1/2 border-0 bg-black/50 hover:bg-black/70"
-					onclick={prevPhoto}
-				/>
-				<IconButton
-					icon={FluentChevronRight24Regular}
-					label="Next photo"
-					class="absolute top-1/2 right-3 -translate-y-1/2 border-0 bg-black/50 hover:bg-black/70"
-					onclick={nextPhoto}
-				/>
-				<span
-					class="absolute top-3 right-3 rounded-full bg-black/60 px-2.5 py-0.5 text-xs text-white"
-				>
-					{selectedPhotoIndex + 1} / {photos.length}
-				</span>
-			{/if}
-
-			<div
-				class="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-linear-to-t from-black/90 via-black/45 to-transparent p-4 pt-12"
-			>
-				<a
-					href="https://map.railway-stations.org/station.php?countryCode={station.country.toLowerCase()}&stationId={station.station_id_ger}"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="inline-flex items-center gap-2 text-sm text-white/90 transition-colors hover:text-white"
-				>
-					<FluentCamera24Regular class="size-4" />
-					<span class="underline decoration-white/40 underline-offset-2">
-						Photo by {photos[selectedPhotoIndex].photographer}
-					</span>
-				</a>
-				{#if photoDate}
-					<span class="text-xs text-white/50">{formatDate(photoDate)}</span>
+	<div class="mb-6 grid gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start">
+		<!-- Identity -->
+		<div class="min-w-0" style="view-transition-name: station-{station.eva}">
+			<div class="flex flex-wrap items-center gap-3">
+				<Badge class="animate-pop {category.badge}">{category.label}</Badge>
+				{#if operations?.ds100}
+					<span class="font-mono text-xs text-white/35">DS100 {operations.ds100}</span>
 				{/if}
 			</div>
-		{:else}
-			<div class="flex h-48 flex-col items-center justify-center gap-2 text-center sm:h-64">
-				<FluentCamera24Regular class="size-10 text-white/30" />
-				<p class="text-sm text-white/50">No photo for this station yet.</p>
-				<a
-					href={uploadUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="text-signal-300 decoration-signal-300/40 hover:text-signal-200 text-sm font-semibold underline underline-offset-2"
-				>
-					Add one
-				</a>
-			</div>
-		{/if}
-	</div>
+			<h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl xl:text-5xl">
+				{station.name}
+			</h1>
+			<p class="mt-2 text-base text-white/55">
+				{#if station.city}{station.city},
+				{/if}{station.country.toUpperCase()} · EVA {station.eva}
+			</p>
+			<p class="mt-1 text-xs text-white/35">{category.description}</p>
 
-	{#if unknownFields > 0}
-		<Alert tone="info" class="mb-5">
-			<strong
-				>{unknownFields} amenity {unknownFields === 1 ? 'detail is' : 'details are'} unknown.</strong
-			>
-			Help fill them in if you know.
-		</Alert>
-	{/if}
+			{#if unknownFields > 0}
+				<Alert tone="info" class="mt-5">
+					<strong
+						>{unknownFields} amenity {unknownFields === 1 ? 'detail is' : 'details are'} unknown.</strong
+					>
+					Help fill them in if you know.
+				</Alert>
+			{/if}
+		</div>
+
+		<!-- Photo -->
+		<div
+			class="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 shadow-xl shadow-black/20"
+		>
+			{#if currentPhotoUrl}
+				<DetailImage
+					src={currentPhotoUrl}
+					alt="Station photo by {photos[selectedPhotoIndex].photographer}"
+					class="h-60 w-full sm:h-72 lg:h-80"
+				/>
+
+				{#if photos.length > 1}
+					<IconButton
+						icon={FluentChevronLeft24Regular}
+						label="Previous photo"
+						class="absolute top-1/2 left-3 -translate-y-1/2 border-0 bg-black/50 hover:bg-black/70"
+						onclick={prevPhoto}
+					/>
+					<IconButton
+						icon={FluentChevronRight24Regular}
+						label="Next photo"
+						class="absolute top-1/2 right-3 -translate-y-1/2 border-0 bg-black/50 hover:bg-black/70"
+						onclick={nextPhoto}
+					/>
+					<span class="badge absolute top-3 right-3 border-0 bg-black/60 text-xs text-white">
+						{selectedPhotoIndex + 1} / {photos.length}
+					</span>
+				{/if}
+
+				<div
+					class="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-linear-to-t from-black/90 via-black/45 to-transparent p-4 pt-10"
+				>
+					<a
+						href="https://map.railway-stations.org/station.php?countryCode={station.country.toLowerCase()}&stationId={station.station_id_ger}"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex items-center gap-2 text-sm text-white/90 transition-colors hover:text-white"
+					>
+						<FluentCamera24Regular class="size-4" />
+						<span class="underline decoration-white/40 underline-offset-2">
+							Photo by {photos[selectedPhotoIndex].photographer}
+						</span>
+					</a>
+					{#if photoDate}
+						<span class="text-xs text-white/50">{formatDate(photoDate)}</span>
+					{/if}
+				</div>
+			{:else}
+				<div class="flex h-60 flex-col items-center justify-center gap-2 text-center lg:h-80">
+					<FluentCamera24Regular class="size-10 text-white/30" />
+					<p class="text-sm text-white/50">No photo for this station yet.</p>
+					<a
+						href={uploadUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="text-signal-300 decoration-signal-300/40 hover:text-signal-200 text-sm font-semibold underline underline-offset-2"
+					>
+						Add one
+					</a>
+				</div>
+			{/if}
+		</div>
+	</div>
 
 	<section class="mb-6">
 		<h2 class="mb-3 text-lg font-bold text-white">At a glance</h2>
 		<StationAmenities {station} />
 	</section>
-
-	{#if station.additional_info}
-		<Card class="mb-6" title="Good to know" icon={FluentInfo24Regular}>
-			<p class="text-sm leading-relaxed whitespace-pre-wrap text-white/65">
-				{station.additional_info}
-			</p>
-		</Card>
-	{/if}
 
 	<div class="grid gap-4 lg:grid-cols-2">
 		<Card title="Trains & services" icon={FluentDriveTrain24Regular}>
@@ -290,43 +294,53 @@
 					</div>
 				{/if}
 				{#if operations?.metaEvas?.length}
-					<div>
+					<div class="min-w-0">
 						<dt class="eyebrow">Related EVAs</dt>
-						<dd class="mt-1 font-mono text-white/90">{operations.metaEvas.join(' · ')}</dd>
+						<dd class="mt-1 font-mono break-words text-white/90">
+							{operations.metaEvas.join(' · ')}
+						</dd>
 					</div>
 				{/if}
 			</dl>
 		</Card>
-	</div>
 
-	<Card class="mt-4" title="Find it on a map" icon={FluentLocation24Regular}>
-		<div class="flex flex-wrap gap-2">
-			{#if pdfUrl}
-				<Button variant="secondary" href={pdfUrl} external>
-					<FluentMap24Regular class="size-4" />
-					Platform plan
-				</Button>
-			{/if}
-			{#if station.latitude && station.longitude}
-				<Button
-					variant="secondary"
-					href="https://www.google.com/maps/search/?api=1&query={station.latitude},{station.longitude}"
-					external
-				>
-					<FluentLocation24Regular class="size-4" />
-					Google Maps
-				</Button>
-				<Button
-					variant="secondary"
-					href="https://www.openstreetmap.org/?mlat={station.latitude}&mlon={station.longitude}&zoom=17"
-					external
-				>
-					<FluentMap24Regular class="size-4" />
-					OpenStreetMap
-				</Button>
-			{/if}
-		</div>
-	</Card>
+		{#if station.additional_info}
+			<Card title="Good to know" icon={FluentInfo24Regular}>
+				<p class="text-sm leading-relaxed whitespace-pre-wrap text-white/65">
+					{station.additional_info}
+				</p>
+			</Card>
+		{/if}
+
+		<Card title="Find it on a map" icon={FluentLocation24Regular}>
+			<div class="flex flex-wrap gap-2">
+				{#if pdfUrl}
+					<Button variant="secondary" href={pdfUrl} external>
+						<FluentMap24Regular class="size-4" />
+						Platform plan
+					</Button>
+				{/if}
+				{#if station.latitude && station.longitude}
+					<Button
+						variant="secondary"
+						href="https://www.google.com/maps/search/?api=1&query={station.latitude},{station.longitude}"
+						external
+					>
+						<FluentLocation24Regular class="size-4" />
+						Google Maps
+					</Button>
+					<Button
+						variant="secondary"
+						href="https://www.openstreetmap.org/?mlat={station.latitude}&mlon={station.longitude}&zoom=17"
+						external
+					>
+						<FluentMap24Regular class="size-4" />
+						OpenStreetMap
+					</Button>
+				{/if}
+			</div>
+		</Card>
+	</div>
 </div>
 
 {#if toast}

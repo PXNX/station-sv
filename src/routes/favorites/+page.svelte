@@ -108,11 +108,9 @@
 	</PageHeader>
 
 	{#if isStale}
-		<div
-			class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-amber-400/10 px-4 py-3 text-sm text-amber-100"
-		>
-			<span class="inline-flex items-center gap-2">
-				<FluentCloudOffline24Regular class="size-4" />
+		<div class="alert alert-warning mb-5 border-amber-400/25 bg-amber-400/10 text-amber-100">
+			<FluentCloudOffline24Regular class="size-4" />
+			<span class="flex-1 text-sm">
 				Showing saved copies — {network.online ? 'the connection is too slow' : "you're offline"}.
 			</span>
 			<Button
@@ -136,7 +134,7 @@
 			</div>
 		</div>
 	{:else if visibleStations.length > 0}
-		<div class="stagger space-y-3">
+		<div class="stagger grid gap-3 xl:grid-cols-2">
 			{#each visibleStations as station (station.eva)}
 				<StationCard {station} />
 			{/each}

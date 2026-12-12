@@ -1,5 +1,6 @@
 <!-- src/routes/(authorized)/station/[eva]/edit/+page.svelte -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { goto, beforeNavigate } from '$app/navigation';
 	import { enhance } from '$app/forms';
 	import FluentEmojiBed from '~icons/fluent-emoji/bed';
@@ -33,8 +34,8 @@
 		return typeof value === 'string' ? value : (value ?? '').toString();
 	}
 
-	const station = data.station;
-	const original = {
+	const station = $derived(data.station);
+	const original = untrack(() => ({
 		has_warm_sleep: station.has_warm_sleep,
 		sleep_notes: normalize(station.sleep_notes),
 		has_outlets: station.has_outlets,
@@ -48,7 +49,7 @@
 		wifi_has_limit: station.wifi_has_limit,
 		wifi_notes: normalize(station.wifi_notes),
 		additional_info: normalize(station.additional_info)
-	};
+	}));
 
 	let form = $state({ ...original });
 
@@ -128,7 +129,7 @@
 	<meta name="description" content="Suggest changes to the details for {station.name}." />
 </svelte:head>
 
-<div class="animate-fade-up mx-auto max-w-3xl">
+<div class="animate-fade-up mx-auto max-w-5xl">
 	<Button variant="ghost" size="sm" onclick={goBack} class="mb-4 -ml-2">← Back to station</Button>
 
 	<PageHeader
@@ -147,7 +148,12 @@
 		</Alert>
 	{/if}
 
-	<form bind:this={formElement} method="POST" use:enhance={handleSubmit} class="space-y-4">
+	<form
+		bind:this={formElement}
+		method="POST"
+		use:enhance={handleSubmit}
+		class="grid gap-4 lg:grid-cols-2"
+	>
 		<Card title="Sleeping" icon={FluentEmojiBed}>
 			<div class="space-y-4">
 				<CheckboxField
@@ -248,7 +254,9 @@
 			/>
 		</Card>
 
-		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+		<div
+			class="bg-ink-950/90 z-10 flex flex-col gap-3 rounded-2xl border border-white/10 px-4 py-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between lg:sticky lg:bottom-0 lg:col-span-2"
+		>
 			<p class="text-xs text-white/40">
 				{hasChanges ? 'You have unsaved changes.' : 'No changes yet.'}
 			</p>

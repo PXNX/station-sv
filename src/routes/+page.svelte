@@ -6,6 +6,7 @@
 	import { navigating } from '$app/state';
 	import { resolve } from '$app/paths';
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
+	import FluentArrowSort24Regular from '~icons/fluent/arrow-sort-24-regular';
 	import FluentSearch24Regular from '~icons/fluent/search-24-regular';
 	import FluentFilter24Regular from '~icons/fluent/filter-24-regular';
 	import FluentLocation24Regular from '~icons/fluent/location-24-regular';
@@ -17,7 +18,7 @@
 	import type { PageData } from './$types';
 	import type { StationResult } from '#lib/types';
 	import StationCard from '#lib/components/station/StationCard.svelte';
-	import StationMap from '#lib/components/station/StationMap.svelte';
+	import type StationMapType from '#lib/components/station/StationMap.svelte';
 	import { AMENITIES } from '#lib/features/stations/amenities';
 	import { getAllCachedStations, rememberStations } from '#lib/features/stations/station-cache';
 	import { recentlyViewed } from '#lib/features/stations/recent.svelte';
@@ -72,6 +73,22 @@
 	let recent = $state<string[]>(readJson<string[]>(RECENT_KEY, []));
 	let suggestions = $state<{ id?: string; name: string }[]>([]);
 	let showSuggestions = $state(false);
+	let sortMenu = $state<HTMLDetailsElement>();
+	// The map is heavy (SVG projection + all markers), so it loads on demand.
+	let MapView = $state<typeof StationMapType | null>(null);
+
+	async function showMap() {
+		view = 'map';
+		if (!MapView) {
+			const module = await import('#lib/components/station/StationMap.svelte');
+			MapView = module.default;
+		}
+	}
+
+	function chooseSort(next: 'relevance' | 'name') {
+		sort = next;
+		if (sortMenu) sortMenu.open = false;
+	}
 
 	// Offline searches run against the locally cached stations instead of the server.
 	let localQuery = $state<string | null>(null);
@@ -255,22 +272,21 @@
 			</div>
 
 			{#if showSuggestions && suggestions.length > 0}
-				<div
-					class="animate-pop bg-ink-800/95 absolute z-50 mt-2 max-h-64 w-full overflow-y-auto rounded-2xl border border-white/12 p-1.5 shadow-2xl shadow-black/50 backdrop-blur-xl"
+				<ul
+					class="menu animate-pop bg-ink-800/95 absolute z-50 mt-2 max-h-64 w-full flex-nowrap overflow-y-auto rounded-2xl border border-white/12 p-1.5 shadow-2xl shadow-black/50 backdrop-blur-xl"
+					aria-label="Station suggestions"
 				>
 					{#each suggestions as suggestion (suggestion.id || suggestion.name)}
-						<button
-							type="button"
-							class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-white/8"
-							onclick={() => selectSuggestion(suggestion)}
-						>
-							<FluentLocation24Regular class="text-signal-300 size-4 shrink-0" />
-							<span class="min-w-0 grow truncate text-sm font-medium text-white">
-								{suggestion.name}
-							</span>
-						</button>
+						<li>
+							<button type="button" onclick={() => selectSuggestion(suggestion)}>
+								<FluentLocation24Regular class="text-signal-300 size-4 shrink-0" />
+								<span class="min-w-0 grow truncate text-sm font-medium">
+									{suggestion.name}
+								</span>
+							</button>
+						</li>
 					{/each}
-				</div>
+				</ul>
 			{/if}
 		</div>
 
@@ -330,7 +346,7 @@
 	{#if recentStations.length > 0}
 		<section class="mb-6">
 			<h2 class="eyebrow mb-3">Recently viewed</h2>
-			<div class="stagger space-y-3">
+			<div class="stagger grid gap-3 xl:grid-cols-2">
 				{#each recentStations.slice(0, 4) as station (station.eva)}
 					<StationCard {station} />
 				{/each}
@@ -358,58 +374,82 @@
 	<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
 		<p class="text-sm text-white/60">
 			<span class="text-lg font-bold text-white">{results.length}</span>
-			stations for <span class="font-semibold text-white">“{effectiveQuery}”</span>
+			{results.length === 1 ? 'station' : 'stations'} for
+			<span class="font-semibold text-white">“{effectiveQuery}”</span>
 			{#if offlineMode}<span class="text-signal-300">· offline results</span>{/if}
 		</p>
 
 		<div class="flex items-center gap-2">
-			<div class="bg-ink-800 flex rounded-lg border border-white/12 p-0.5">
+			<div class="join">
 				<button
 					type="button"
 					onclick={() => (view = 'list')}
 					aria-label="List view"
 					aria-pressed={view === 'list'}
-					class="grid size-8 place-items-center rounded-md transition-colors {view === 'list'
-						? 'bg-white/12 text-white'
-						: 'text-white/45 hover:text-white'}"
+					class="btn btn-sm join-item {view === 'list' ? 'btn-active' : 'btn-ghost'}"
 				>
 					<FluentList24Regular class="size-4" />
 				</button>
 				<button
 					type="button"
-					onclick={() => (view = 'map')}
+					onclick={showMap}
 					aria-label="Map view"
 					aria-pressed={view === 'map'}
-					class="grid size-8 place-items-center rounded-md transition-colors {view === 'map'
-						? 'bg-white/12 text-white'
-						: 'text-white/45 hover:text-white'}"
+					class="btn btn-sm join-item {view === 'map' ? 'btn-active' : 'btn-ghost'}"
 				>
 					<FluentMap24Regular class="size-4" />
 				</button>
 			</div>
-			<label class="flex items-center gap-2 text-xs text-white/50">
-				Sort
-				<select
-					bind:value={sort}
-					class="bg-ink-800 focus:border-signal-400/60 rounded-lg border border-white/12 px-2.5 py-1.5 text-xs font-medium text-white outline-none"
+
+			<details bind:this={sortMenu} class="dropdown dropdown-end">
+				<summary class="btn btn-ghost btn-sm gap-2">
+					<FluentArrowSort24Regular class="size-4" />
+					<span class="hidden sm:inline">{sort === 'relevance' ? 'Best match' : 'Name A–Z'}</span>
+				</summary>
+				<ul
+					class="menu dropdown-content bg-ink-800 rounded-box z-50 mt-1 w-44 border border-white/10 p-1.5 shadow-xl"
 				>
-					<option value="relevance">Best match</option>
-					<option value="name">Name A–Z</option>
-				</select>
-			</label>
+					<li>
+						<button
+							type="button"
+							class:menu-active={sort === 'relevance'}
+							onclick={() => chooseSort('relevance')}
+						>
+							Best match
+						</button>
+					</li>
+					<li>
+						<button
+							type="button"
+							class:menu-active={sort === 'name'}
+							onclick={() => chooseSort('name')}
+						>
+							Name A–Z
+						</button>
+					</li>
+				</ul>
+			</details>
 		</div>
 	</div>
 
 	{#key resultsKey}
 		{#if view === 'list'}
-			<div class="stagger space-y-3">
+			<div class="stagger grid gap-3 xl:grid-cols-2">
 				{#each results as station (station.eva)}
 					<StationCard {station} />
 				{/each}
 			</div>
 		{:else}
 			<div class="animate-fade-up">
-				<StationMap stations={results} />
+				{#if MapView}
+					<MapView stations={results} />
+				{:else}
+					<div
+						class="flex h-80 items-center justify-center rounded-2xl border border-white/10 bg-slate-900/60"
+					>
+						<Spinner />
+					</div>
+				{/if}
 			</div>
 		{/if}
 	{/key}

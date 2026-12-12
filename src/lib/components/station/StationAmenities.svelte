@@ -90,7 +90,7 @@
 <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
 	{#each groups as group (group.title)}
 		<div
-			class="hover-lift rounded-2xl border border-white/10 bg-slate-900/60 p-4 hover:border-white/20"
+			class="rounded-2xl border border-white/10 bg-slate-900/60 p-4 transition duration-[250ms] hover:-translate-y-0.5 hover:border-white/20"
 		>
 			<div class="flex items-center gap-3">
 				<span class="grid size-10 shrink-0 place-items-center rounded-xl {group.tint}">

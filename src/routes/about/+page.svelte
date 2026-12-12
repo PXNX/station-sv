@@ -86,7 +86,7 @@
 	/>
 
 	<div class="space-y-5">
-		<Card title="What is this?" titleSize="lg" icon={FluentEmojiStation}>
+		<Card title="What is this?" titleSize="lg" icon={FluentEmojiStation} class="max-w-3xl">
 			<div class="space-y-3 text-sm leading-relaxed text-white/65">
 				<p>
 					Station Atlas helps travelers find stations with the facilities that matter — warm places
@@ -102,9 +102,9 @@
 		</Card>
 
 		<Card title="My rules for train adventures" titleSize="lg" icon={FluentEmojiBaggageClaim}>
-			<ol class="space-y-2 text-sm text-white/75">
+			<ol class="space-y-2 text-sm text-white/75 lg:columns-2 lg:gap-8">
 				{#each travelRules as rule, index (rule)}
-					<li class="flex gap-3">
+					<li class="flex break-inside-avoid gap-3 lg:mb-2">
 						<span class="text-signal-300/70 w-5 shrink-0 text-right font-mono text-xs"
 							>{index + 1}.</span
 						>
@@ -115,7 +115,7 @@
 		</Card>
 
 		<Card title="Data sources" titleSize="lg">
-			<div class="grid gap-3 sm:grid-cols-2">
+			<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
 				{#each sources as item (item.title)}
 					<div class="flex items-start gap-3 rounded-2xl border border-white/8 bg-white/[0.03] p-4">
 						<div

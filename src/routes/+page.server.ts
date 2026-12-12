@@ -11,17 +11,9 @@ import {
 	normalizeCountry,
 	photoUrl
 } from '#lib/features/stations/normalize';
+import { AMENITY_FILTER_KEYS } from '#lib/features/stations/amenities';
 
-const FILTER_KEYS = [
-	'open24h',
-	'warmSleep',
-	'toilets',
-	'toiletsAtNight',
-	'outlets',
-	'wifi'
-] as const;
-
-type FilterKey = (typeof FILTER_KEYS)[number];
+type FilterKey = (typeof AMENITY_FILTER_KEYS)[number];
 
 /** Fetch the newest photo for one station. */
 async function fetchStationPhotoById(country: string, germanId: number) {
@@ -193,7 +185,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const query = url.searchParams.get('name')?.trim() ?? '';
 	// Accept both `true` (legacy links) and `on` (native checkbox submits).
 	const filters = Object.fromEntries(
-		FILTER_KEYS.map((key) => [
+		AMENITY_FILTER_KEYS.map((key) => [
 			key,
 			url.searchParams.get(key) === 'true' || url.searchParams.get(key) === 'on'
 		])

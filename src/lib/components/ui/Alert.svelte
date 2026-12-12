@@ -32,7 +32,7 @@
 
 <div
 	class={cx(
-		'flex items-start gap-3 rounded-xl border p-4 backdrop-blur-sm',
+		'alert flex items-start gap-3 rounded-xl border p-4 backdrop-blur-sm',
 		ALERT_TONE[tone],
 		className
 	)}

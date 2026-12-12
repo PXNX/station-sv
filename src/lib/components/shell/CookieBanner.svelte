@@ -11,7 +11,7 @@
 
 {#if consent.decided === false}
 	<div
-		class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-2xl"
+		class="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-2xl lg:bottom-4"
 		role="dialog"
 		aria-label="Cookie settings"
 	>

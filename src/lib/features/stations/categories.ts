@@ -97,6 +97,6 @@ export const STATION_CATEGORY_DESCRIPTIONS = Object.fromEntries(
 	Object.entries(STYLES).map(([key, style]) => [key, style.description])
 ) as Record<StationCategory, string>;
 
-export function getCategoryStyles(category: number | StationCategory | null | undefined) {
+export function getCategoryStyles(category: unknown) {
 	return STYLES[normalizeCategory(category)];
 }

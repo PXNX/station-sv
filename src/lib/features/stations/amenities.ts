@@ -74,6 +74,9 @@ export const AMENITIES: Amenity[] = [
 	}
 ];
 
+/** Search form field names in display order, shared with the server load. */
+export const AMENITY_FILTER_KEYS = AMENITIES.map(({ key }) => key);
+
 /** Opening hours are shown as a two-state badge, so cards handle them separately. */
 export const OPENING_HOURS_AMENITY = AMENITIES[0];
 export const FEATURE_AMENITIES = AMENITIES.slice(1);

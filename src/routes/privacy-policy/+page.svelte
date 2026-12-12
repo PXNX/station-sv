@@ -9,7 +9,7 @@
 	<meta name="description" content="How Station Atlas handles your data." />
 </svelte:head>
 
-<div class="animate-fade-up mx-auto max-w-3xl">
+<div class="animate-fade-up mx-auto max-w-5xl">
 	<PageHeader
 		title="Privacy policy"
 		icon={FluentEmojiInformationSource}
@@ -17,8 +17,8 @@
 		description="A short, plain-language explanation of what this project stores."
 	/>
 
-	<div class="space-y-5 text-sm leading-relaxed text-white/70">
-		<Card title="At a glance" titleSize="md">
+	<div class="grid gap-5 text-sm leading-relaxed text-white/70 lg:grid-cols-2">
+		<Card title="At a glance" titleSize="md" class="lg:col-span-2">
 			<p>
 				Station Atlas is a small, non-commercial project. It does not show advertising and does not
 				run third-party analytics or tracking scripts. We collect only what is needed to let you
@@ -34,6 +34,10 @@
 				<li>
 					<strong>Recent searches and filter choices</strong> are also kept locally so the app can restore
 					them on your next visit.
+				</li>
+				<li>
+					<strong>Your cookie choice</strong> is stored locally so the banner does not reappear on every
+					page.
 				</li>
 				<li>You can clear all of this at any time through your browser's site-data settings.</li>
 			</ul>

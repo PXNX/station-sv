@@ -93,7 +93,7 @@
 			<Button href={resolve('/')}>Find a station</Button>
 		</EmptyState>
 	{:else}
-		<div class="space-y-5">
+		<div class="grid gap-5 xl:grid-cols-2">
 			{#each data.pendingEdits as { edit, station, user } (edit.id)}
 				{@const changes = getChanges(edit, station)}
 				<Card>
@@ -108,7 +108,7 @@
 
 					<div class="flex flex-wrap items-start justify-between gap-3">
 						<div>
-							<h2 class="text-xl font-bold text-white">{station.name}</h2>
+							<h2 class="text-xl font-bold break-words text-white">{station.name}</h2>
 							<p class="mt-1 text-xs text-white/45">
 								{#if data.isAdmin}Submitted by {user.name} ·
 								{/if}
@@ -131,13 +131,17 @@
 								<div class="grid gap-1.5 text-xs sm:grid-cols-2">
 									<div class="rounded-lg border-l-2 border-rose-400/70 bg-rose-500/8 px-3 py-2">
 										<span class="mr-2 font-mono text-rose-300">−</span>
-										<span class="text-white/60">{formatValue(change.oldValue)}</span>
+										<span class="min-w-0 break-words text-white/60"
+											>{formatValue(change.oldValue)}</span
+										>
 									</div>
 									<div
 										class="rounded-lg border-l-2 border-emerald-400/70 bg-emerald-500/8 px-3 py-2"
 									>
 										<span class="mr-2 font-mono text-emerald-300">+</span>
-										<span class="text-white/85">{formatValue(change.newValue)}</span>
+										<span class="min-w-0 break-words text-white/85"
+											>{formatValue(change.newValue)}</span
+										>
 									</div>
 								</div>
 							</div>

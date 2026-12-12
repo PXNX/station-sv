@@ -6,7 +6,7 @@
 		label: string;
 		name: string;
 		/** May be `null` for station data nobody has filled in yet. */
-		checked: boolean | null | undefined;
+		checked?: boolean | null;
 		/** `tile` is a filled, clickable block; `row` is a plain inline checkbox. */
 		variant?: 'tile' | 'row';
 		icon?: IconComponent;

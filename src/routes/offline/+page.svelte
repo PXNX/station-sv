@@ -17,7 +17,7 @@
 	<meta name="description" content="Saved stations are still available offline." />
 </svelte:head>
 
-<div class="animate-fade-up mx-auto max-w-lg">
+<div class="animate-fade-up mx-auto flex max-w-xl flex-col justify-center py-6">
 	<PageHeader
 		title="You're offline"
 		icon={FluentCloudOffline24Regular}

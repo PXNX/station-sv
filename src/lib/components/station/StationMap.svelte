@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import FluentMap24Regular from '~icons/fluent/map-24-regular';
 	import { getCategoryStyles } from '#lib/features/stations/categories';
+	import { projectStations } from '#lib/features/stations/map';
 	import type { StationResult } from '#lib/types';
 
 	interface Props {
@@ -11,34 +12,18 @@
 
 	let { stations }: Props = $props();
 
-	const placed = $derived(stations.filter((s) => s.latitude != null && s.longitude != null));
-
-	/** Equirectangular projection into the viewBox, with padding. */
-	const points = $derived.by(() => {
-		if (placed.length === 0) return [];
-		const lats = placed.map((s) => s.latitude as number);
-		const lons = placed.map((s) => s.longitude as number);
-		const minLat = Math.min(...lats);
-		const maxLat = Math.max(...lats);
-		const minLon = Math.min(...lons);
-		const maxLon = Math.max(...lons);
-		const spanLat = Math.max(maxLat - minLat, 0.01);
-		const spanLon = Math.max(maxLon - minLon, 0.01);
-		const pad = 12;
-
-		return placed.map((station) => ({
-			station,
-			x: pad + (((station.longitude as number) - minLon) / spanLon) * (100 - pad * 2),
-			y: pad + (1 - ((station.latitude as number) - minLat) / spanLat) * (100 - pad * 2),
-			color: getCategoryStyles(station.category).color
-		}));
-	});
+	const points = $derived(
+		projectStations(stations).map((point) => ({
+			...point,
+			color: getCategoryStyles(point.station.category).color
+		}))
+	);
 
 	let selected = $state<number | null>(null);
 	const active = $derived(points.find((p) => p.station.eva === selected));
 </script>
 
-{#if placed.length === 0}
+{#if points.length === 0}
 	<div
 		class="flex h-80 flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-slate-900/60 text-white/45"
 	>
@@ -51,10 +36,10 @@
 	>
 		<svg
 			viewBox="0 0 100 100"
-			preserveAspectRatio="none"
-			class="h-80 w-full sm:h-96"
+			preserveAspectRatio="xMidYMid meet"
+			class="aspect-[2/1] max-h-[28rem] w-full"
 			role="img"
-			aria-label="Map of {placed.length} stations"
+			aria-label="Map of {points.length} stations"
 		>
 			{#each [20, 40, 60, 80] as line (line)}
 				<line
@@ -113,13 +98,13 @@
 				<button
 					type="button"
 					onclick={() => goto(`/station/${active.station.eva}`)}
-					class="bg-signal-400 text-ink-950 hover:bg-signal-300 shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors"
+					class="btn btn-primary btn-xs shrink-0 font-bold"
 				>
 					Open station
 				</button>
 			{:else}
 				<p class="text-xs text-white/40">
-					{placed.length} stations plotted · select a dot for details
+					{points.length} stations plotted · select a dot for details
 				</p>
 			{/if}
 		</div>

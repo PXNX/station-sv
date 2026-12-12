@@ -40,10 +40,12 @@
 		{#if eyebrow}<p class="eyebrow mb-2">{eyebrow}</p>{/if}
 		<div class="flex items-start gap-4">
 			{#if Icon}
-				<div
-					class="border-signal-400/25 bg-signal-400/10 text-signal-300 grid size-12 shrink-0 place-items-center rounded-2xl border"
-				>
-					<Icon class="size-6" />
+				<div class="avatar avatar-placeholder">
+					<div
+						class="border-signal-400/25 bg-signal-400/10 text-signal-300 w-12 rounded-2xl border"
+					>
+						<Icon class="size-6" />
+					</div>
 				</div>
 			{/if}
 			<div>

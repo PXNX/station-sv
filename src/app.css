@@ -2,6 +2,11 @@
 @plugin '@tailwindcss/typography';
 @plugin 'daisyui' {
 	themes: dark --default;
+	logs: false;
+	/* Only ship the components this app actually uses. */
+	include:
+		alert, avatar, badge, button, card, checkbox, dock, dropdown, input, join, loading, menu, modal,
+		navbar, properties, radius, reset, rootcolor, scrollbar, svg, textarea;
 }
 
 @theme {
@@ -16,6 +21,68 @@
 	--color-signal-500: #f59e0b;
 	--color-rail-300: #5eead4;
 	--color-rail-400: #2dd4bf;
+
+	/* Motion is a theme token, so Tailwind only emits the keyframes that are used. */
+	--animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+	--animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	--animate-slide-in: slide-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+	--animate-heart-pop: heart-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+	@keyframes fade-up {
+		from {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes slide-in {
+		from {
+			opacity: 0;
+			transform: translateY(14px) scale(0.97);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+
+	@keyframes pop {
+		from {
+			opacity: 0;
+			transform: scale(0.9);
+		}
+		to {
+			opacity: 1;
+			transform: scale(1);
+		}
+	}
+
+	@keyframes card-in {
+		from {
+			opacity: 0;
+			transform: translateY(8px) scale(0.985);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+
+	@keyframes heart-pop {
+		0% {
+			transform: scale(1);
+		}
+		40% {
+			transform: scale(1.35) rotate(-8deg);
+		}
+		100% {
+			transform: scale(1);
+		}
+	}
 }
 
 @font-face {
@@ -56,85 +123,53 @@
 	* {
 		scrollbar-color: rgb(255 255 255 / 0.2) transparent;
 	}
-}
 
-@layer components {
 	:where(a, button, input, textarea, select, [tabindex]):focus-visible {
 		outline: 2px solid var(--color-signal-400);
 		outline-offset: 2px;
 	}
+}
 
-	/* Small uppercase label used throughout the atlas for metadata. */
-	.eyebrow {
-		font-size: 0.6875rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: rgb(255 255 255 / 0.45);
-	}
+/* Small uppercase label used throughout the atlas for metadata. */
+@utility eyebrow {
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: rgb(255 255 255 / 0.45);
+}
 
-	/* Subtle, joyful motion. Everything collapses to a plain fade for people
-	   who prefer reduced motion, and nothing below is required for legibility. */
-	.animate-fade-up {
-		animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-	}
-
-	.animate-slide-in {
-		animation: slide-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-	}
-
-	.animate-pop {
-		animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-	}
-
-	.stagger > * {
+/* Entrance animation for a list of cards, staggered by position. */
+@utility stagger {
+	& > * {
 		animation: card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 	}
-
-	.stagger > *:nth-child(1) {
+	& > *:nth-child(1) {
 		animation-delay: 0.03s;
 	}
-	.stagger > *:nth-child(2) {
+	& > *:nth-child(2) {
 		animation-delay: 0.06s;
 	}
-	.stagger > *:nth-child(3) {
+	& > *:nth-child(3) {
 		animation-delay: 0.09s;
 	}
-	.stagger > *:nth-child(4) {
+	& > *:nth-child(4) {
 		animation-delay: 0.12s;
 	}
-	.stagger > *:nth-child(5) {
+	& > *:nth-child(5) {
 		animation-delay: 0.15s;
 	}
-	.stagger > *:nth-child(6) {
+	& > *:nth-child(6) {
 		animation-delay: 0.18s;
 	}
-	.stagger > *:nth-child(n + 7) {
+	& > *:nth-child(n + 7) {
 		animation-delay: 0.2s;
 	}
+}
 
-	.install-hint {
-		animation: slide-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-	}
-
-	.heart-pop {
-		animation: heart-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-	}
-
-	.hover-lift {
-		transition:
-			transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-			border-color 0.25s ease,
-			background-color 0.25s ease,
-			box-shadow 0.25s ease;
-	}
-
-	.hover-lift:hover {
-		transform: translateY(-2px);
-	}
-
-	/* A soft light passes over colour-coded cards on hover. */
-	.sheen-card::after {
+/* A soft light passes over colour-coded cards on hover. */
+@utility sheen-card {
+	&::after {
 		content: '';
 		position: absolute;
 		inset: 0;
@@ -149,79 +184,8 @@
 		transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
-	.sheen-card:hover::after {
+	&:hover::after {
 		transform: translateX(120%);
-	}
-
-	/* The logo gently breathes; the tile keeps its own hover tilt. */
-	.brand-float {
-		animation: brand-float 6s ease-in-out infinite;
-	}
-}
-
-@keyframes fade-up {
-	from {
-		opacity: 0;
-		transform: translateY(10px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@keyframes slide-in {
-	from {
-		opacity: 0;
-		transform: translateY(14px) scale(0.97);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0) scale(1);
-	}
-}
-
-@keyframes pop {
-	from {
-		opacity: 0;
-		transform: scale(0.9);
-	}
-	to {
-		opacity: 1;
-		transform: scale(1);
-	}
-}
-
-@keyframes card-in {
-	from {
-		opacity: 0;
-		transform: translateY(8px) scale(0.985);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0) scale(1);
-	}
-}
-
-@keyframes brand-float {
-	0%,
-	100% {
-		transform: translateY(0) rotate(0deg);
-	}
-	50% {
-		transform: translateY(-2px) rotate(-3deg);
-	}
-}
-
-@keyframes heart-pop {
-	0% {
-		transform: scale(1);
-	}
-	40% {
-		transform: scale(1.35) rotate(-8deg);
-	}
-	100% {
-		transform: scale(1);
 	}
 }
 

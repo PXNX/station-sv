@@ -25,16 +25,22 @@ export const SURFACE_INSET = 'rounded-xl border border-white/8 bg-white/[0.035]'
 export const SURFACE_INTERACTIVE =
 	'rounded-xl border border-white/10 bg-white/[0.035] transition-colors hover:border-white/20 hover:bg-white/[0.07]';
 
-/** Text inputs, textareas and selects. */
-export const INPUT_CLASS =
+/** Shared look for daisyUI inputs and textareas. */
+const FIELD_CLASS =
 	'w-full rounded-xl border border-white/12 bg-ink-950/60 px-4 py-3 text-white placeholder-white/35 transition-colors outline-none focus:border-signal-400/70 focus:bg-ink-950/80 focus:ring-2 focus:ring-signal-400/25 disabled:cursor-not-allowed disabled:opacity-60';
+
+/** Text inputs and selects. */
+export const INPUT_CLASS = `input ${FIELD_CLASS}`;
+
+/** Multi-line text fields. */
+export const TEXTAREA_CLASS = `textarea ${FIELD_CLASS}`;
 
 /** Checkboxes. */
 export const CHECKBOX_CLASS =
 	'checkbox checkbox-sm shrink-0 border-white/30 bg-white/10 checked:border-signal-400 checked:bg-signal-500';
 
 export const BUTTON_BASE =
-	'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50';
+	'btn inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50';
 
 export const BUTTON_VARIANTS = {
 	primary: 'bg-signal-400 text-ink-950 shadow-lg shadow-signal-500/20 hover:bg-signal-300',
@@ -47,13 +53,13 @@ export const BUTTON_VARIANTS = {
 } as const;
 
 export const BUTTON_SIZES = {
-	sm: 'px-3 py-1.5 text-sm',
-	md: 'px-4 py-2.5 text-sm',
-	lg: 'px-5 py-3 text-base'
+	sm: 'btn-sm px-3 text-sm',
+	md: 'btn-md px-4 text-sm',
+	lg: 'btn-lg px-5 text-base'
 } as const;
 
 export const ICON_BUTTON_BASE =
-	'inline-grid size-10 shrink-0 place-items-center rounded-xl border border-white/12 bg-white/[0.06] text-white/80 transition-colors hover:border-white/25 hover:bg-white/[0.12] hover:text-white disabled:cursor-not-allowed disabled:opacity-50';
+	'btn btn-square btn-ghost size-10 shrink-0 rounded-xl border border-white/12 bg-white/[0.06] text-white/80 transition-colors hover:border-white/25 hover:bg-white/[0.12] hover:text-white disabled:cursor-not-allowed disabled:opacity-50';
 
 export const BADGE_TONE: Record<Tone, string> = {
 	neutral: 'border-white/15 bg-white/[0.07] text-white/70',
