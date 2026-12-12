@@ -1,8 +1,8 @@
 // src/lib/features/stations/station-cache.ts
 // A small, bounded local copy of station summaries. It exists so favorites can
 // render instantly (and offline) even when the API is slow or unreachable.
-import { browser } from '$app/environment';
-import type { StationResult } from '$lib/types';
+import { browser } from '$app/env';
+import type { StationResult } from '#lib/types';
 
 const KEY = 'station_cache_v1';
 const MAX_ENTRIES = 150;

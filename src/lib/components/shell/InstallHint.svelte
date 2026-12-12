@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import FluentArrowDownload24Regular from '~icons/fluent/arrow-download-24-regular';
+	import { consent } from '#lib/features/consent/state.svelte';
 
 	interface BeforeInstallPromptEvent extends Event {
 		prompt: () => Promise<void>;
@@ -15,6 +16,7 @@
 	let installed = $state(false);
 
 	onMount(() => {
+		consent.load();
 		if (localStorage.getItem(DISMISSED_KEY) === 'true') return;
 		if (window.matchMedia('(display-mode: standalone)').matches) return;
 
@@ -53,7 +55,7 @@
 	}
 </script>
 
-{#if visible}
+{#if visible && consent.decided}
 	<div
 		class="install-hint border-signal-400/30 bg-ink-800/95 fixed right-4 bottom-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border px-4 py-3 shadow-2xl shadow-black/40 backdrop-blur-xl sm:right-6 sm:bottom-6"
 		role="status"
@@ -83,7 +85,7 @@
 			<span class="text-lg leading-none">×</span>
 		</button>
 	</div>
-{:else if installed}
+{:else if installed && consent.decided}
 	<div
 		class="install-hint bg-ink-800/95 fixed right-6 bottom-6 z-50 rounded-xl border border-emerald-400/30 px-4 py-2 text-sm text-emerald-200 shadow-xl backdrop-blur-xl"
 	>

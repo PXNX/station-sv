@@ -1,7 +1,7 @@
 <!-- src/lib/components/ui/Badge.svelte -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { BADGE_TONE, cx, type IconComponent, type Tone } from '$lib/design/tokens';
+	import { BADGE_TONE, cx, type IconComponent, type Tone } from '#lib/design/tokens';
 
 	interface Props {
 		children: Snippet;

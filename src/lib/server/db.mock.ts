@@ -14,7 +14,7 @@ import {
 	mockSessions,
 	mockStationRows,
 	mockUsers
-} from '$lib/mocks';
+} from '#lib/mocks';
 import * as schema from './schema';
 
 const client = new PGlite();
@@ -30,7 +30,7 @@ await client.exec(`
 // PGlite does not ship pg_trgm. Emulate the pieces the fuzzy search query uses
 // so the real query runs instead of always falling back to LIKE.
 await client.exec(`
-	CREATE OR REPLACE FUNCTION mock_similarity(a text, b text) RETURNS real AS $$
+	CREATE OR REPLACE FUNCTION similarity(a text, b text) RETURNS real AS $$
 		SELECT CASE
 			WHEN a IS NULL OR b IS NULL THEN 0
 			WHEN lower(a) = lower(b) THEN 1
@@ -40,10 +40,14 @@ await client.exec(`
 		END
 	$$ LANGUAGE sql IMMUTABLE;
 
+	CREATE OR REPLACE FUNCTION mock_similar(a text, b text) RETURNS boolean AS $$
+		SELECT similarity(a, b) > 0.3
+	$$ LANGUAGE sql IMMUTABLE;
+
 	CREATE OPERATOR % (
 		LEFTARG = text,
 		RIGHTARG = text,
-		PROCEDURE = mock_similarity
+		PROCEDURE = mock_similar
 	);
 `);
 

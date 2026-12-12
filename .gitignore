@@ -1,5 +1,5 @@
-/node_modules
+node_modules/
 /build
 .svelte-kit
 .env
-.vercelnode_modules/
+.vercel

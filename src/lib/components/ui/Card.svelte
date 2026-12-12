@@ -1,7 +1,7 @@
 <!-- src/lib/components/ui/Card.svelte -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { cx, SURFACE_INSET, SURFACE_PANEL, type IconComponent } from '$lib/design/tokens';
+	import { cx, SURFACE_INSET, SURFACE_PANEL, type IconComponent } from '#lib/design/tokens';
 
 	interface Props {
 		children: Snippet;

@@ -9,8 +9,8 @@
 	import FluentPerson24Regular from '~icons/fluent/person-24-regular';
 	import FluentSignOut24Regular from '~icons/fluent/sign-out-24-regular';
 	import FluentStar24Regular from '~icons/fluent/star-24-regular';
-	import { favorites } from '$lib/features/favorites/state.svelte';
-	import { cx } from '$lib/design/tokens';
+	import { favorites } from '#lib/features/favorites/state.svelte';
+	import { cx } from '#lib/design/tokens';
 
 	interface Props {
 		user: { isAdmin?: boolean } | null;
@@ -81,7 +81,7 @@
 			{#if user}
 				{#if user.isAdmin}
 					<a
-						href={resolve('/pending')}
+						href={resolve('/(admin)/pending')}
 						class="hidden items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/8 hover:text-white md:inline-flex"
 					>
 						<FluentStar24Regular class="size-4" />
@@ -89,7 +89,7 @@
 					</a>
 				{/if}
 				<a
-					href={resolve('/auth/logout')}
+					href={resolve('/(authorized)/auth/logout')}
 					class="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-white/[0.06] px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:border-white/25 hover:text-white"
 				>
 					<FluentSignOut24Regular class="size-4" />

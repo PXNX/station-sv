@@ -16,7 +16,7 @@
 		ConfirmDialog,
 		PageHeader,
 		TextField
-	} from '$lib/components/ui';
+	} from '#lib/components/ui';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

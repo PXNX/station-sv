@@ -1,7 +1,7 @@
 // src/lib/features/stations/categories.ts
 // The single source of truth for station importance: label, meaning and the
 // colours used on result cards, detail pages and badges (all seven tiers).
-import type { StationCategory } from '$lib/types';
+import type { StationCategory } from '#lib/types';
 import { normalizeCategory } from './normalize';
 
 export interface StationCategoryStyle {

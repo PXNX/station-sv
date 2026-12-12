@@ -1,6 +1,6 @@
 <!-- src/lib/components/ui/StatusRow.svelte -->
 <script lang="ts">
-	import { TEXT_TONE } from '$lib/design/tokens';
+	import { TEXT_TONE } from '#lib/design/tokens';
 
 	interface Props {
 		label: string;

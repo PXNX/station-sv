@@ -1,7 +1,7 @@
 <!-- src/lib/components/ui/EmptyState.svelte -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { IconComponent } from '$lib/design/tokens';
+	import type { IconComponent } from '#lib/design/tokens';
 	import Card from './Card.svelte';
 
 	interface Props {

@@ -1,7 +1,7 @@
 // src/lib/features/stations/recent.svelte.ts
 // A short, local history of stations the traveler opened. No account needed.
-import { browser } from '$app/environment';
-import type { StationResult } from '$lib/types';
+import { browser } from '$app/env';
+import type { StationResult } from '#lib/types';
 
 const KEY = 'station_recently_viewed';
 const MAX = 8;

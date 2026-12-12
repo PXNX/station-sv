@@ -41,7 +41,7 @@ export interface StationResult {
 	longitude: number | null;
 }
 
-// Category descriptions live in $lib/features/stations/categories.ts together
+// Category descriptions live in #lib/features/stations/categories.ts together
 // with the colours, so labels and presentation cannot drift apart.
 export type StationCategory = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 

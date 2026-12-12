@@ -7,7 +7,7 @@
 		BUTTON_VARIANTS,
 		cx,
 		type IconComponent
-	} from '$lib/design/tokens';
+	} from '#lib/design/tokens';
 	import Spinner from './Spinner.svelte';
 
 	type Variant = keyof typeof BUTTON_VARIANTS;

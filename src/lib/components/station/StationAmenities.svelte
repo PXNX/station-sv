@@ -5,8 +5,8 @@
 	import FluentEmojiToilet from '~icons/fluent-emoji/toilet';
 	import FluentEmojiTwelveOclock from '~icons/fluent-emoji/twelve-oclock';
 	import FluentEmojiSatelliteAntenna from '~icons/fluent-emoji/satellite-antenna';
-	import { AMENITY_STATE, type IconComponent } from '$lib/design/tokens';
-	import type { Station } from '$lib/types';
+	import { AMENITY_STATE, type IconComponent } from '#lib/design/tokens';
+	import type { Station } from '#lib/types';
 
 	interface Props {
 		station: Station;

@@ -2,7 +2,7 @@
 // Shared favourites state. Previously the home page, the favourites page and the
 // station detail page each kept their own copy of this localStorage logic, and the
 // home page polled localStorage once a second to keep its counter fresh.
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 const STORAGE_KEY = 'station_favorites';
 

@@ -27,8 +27,8 @@
 		"@iconify-json/material-symbols": "1.2.102",
 		"@iconify-json/svg-spinners": "^1.2.4",
 		"@oslojs/crypto": "1.0.1",
-		"@sveltejs/adapter-vercel": "6.3.4",
-		"@sveltejs/kit": "2.70.3",
+		"@sveltejs/adapter-vercel": "7.0.5",
+		"@sveltejs/kit": "3.5.2",
 		"@sveltejs/vite-plugin-svelte": "7.3.3",
 		"@tailwindcss/typography": "0.5.20",
 		"@tailwindcss/vite": "4.3.5",
@@ -61,9 +61,11 @@
 		"vitest": "^5.1.2"
 	},
 	"dependencies": {
-		"@boxfish-studio/sveltekit-cookie-manager": "1.0.3",
 		"@iconify/svelte": "5.2.5",
 		"@oslojs/encoding": "^1.1.0",
 		"dotenv": "18.0.10"
+	},
+	"imports": {
+		"#lib/*": "./src/lib/*"
 	}
 }

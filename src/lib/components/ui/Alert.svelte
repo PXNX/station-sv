@@ -1,7 +1,7 @@
 <!-- src/lib/components/ui/Alert.svelte -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { ALERT_TONE, cx, type IconComponent, type Tone } from '$lib/design/tokens';
+	import { ALERT_TONE, cx, type IconComponent, type Tone } from '#lib/design/tokens';
 	import FluentEmojiInformation from '~icons/fluent-emoji/information';
 	import FluentEmojiWarning from '~icons/fluent-emoji/warning';
 	import FluentEmojiCheckMark from '~icons/fluent-emoji/check-mark';

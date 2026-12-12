@@ -1,7 +1,7 @@
 // src/lib/features/stations/transports.ts
 // Bahn-Vorhersage stores train types as uppercase enum values. Turn them into
 // short, human-readable labels for the station detail page.
-import type { Tone } from '$lib/design/tokens';
+import type { Tone } from '#lib/design/tokens';
 
 export interface TransportStyle {
 	label: string;

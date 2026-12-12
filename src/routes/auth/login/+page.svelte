@@ -4,7 +4,7 @@
 	import { resolve } from '$app/paths';
 	import LogosGoogleIcon from '~icons/logos/google-icon';
 	import FluentEmojiStation from '~icons/fluent-emoji/station';
-	import { Button, Card, PageHeader } from '$lib/components/ui';
+	import { Button, Card, PageHeader } from '#lib/components/ui';
 
 	const next = $derived(page.url.searchParams.get('next') || '/');
 </script>

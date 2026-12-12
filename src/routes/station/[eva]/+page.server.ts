@@ -1,14 +1,14 @@
 // src/routes/station/[id]/+page.server.ts
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { db } from '$lib/server/db';
-import { stations, stationOperations } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { stations, stationOperations } from '#lib/server/schema';
 import { eq } from 'drizzle-orm';
-import { fetchJsonWithTimeout } from '$lib/server/http';
-import { mockMode } from '$lib/server/mock-mode';
-import { mockStationPhotos } from '$lib/mocks';
-import { displayCity, normalizeCategory, normalizeCountry } from '$lib/features/stations/normalize';
-import type { StationPhoto } from '$lib/types';
+import { fetchJsonWithTimeout } from '#lib/server/http';
+import { mockMode } from '#lib/server/mock-mode';
+import { mockStationPhotos } from '#lib/mocks';
+import { displayCity, normalizeCategory, normalizeCountry } from '#lib/features/stations/normalize';
+import type { StationPhoto } from '#lib/types';
 
 async function fetchStationPhotos(stationIdGer: number) {
 	const data = await fetchJsonWithTimeout<{

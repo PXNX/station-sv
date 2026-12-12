@@ -5,13 +5,13 @@
 	import FluentDelete24Regular from '~icons/fluent/delete-24-regular';
 	import FluentEmojiGlowingStar from '~icons/fluent-emoji/glowing-star';
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
-	import StationCard from '$lib/components/station/StationCard.svelte';
-	import { Button, ConfirmDialog, EmptyState, PageHeader, Spinner } from '$lib/components/ui';
-	import { favorites } from '$lib/features/favorites/state.svelte';
-	import { getCachedStations, rememberStations } from '$lib/features/stations/station-cache';
-	import { network } from '$lib/features/network/online.svelte';
+	import StationCard from '#lib/components/station/StationCard.svelte';
+	import { Button, ConfirmDialog, EmptyState, PageHeader, Spinner } from '#lib/components/ui';
+	import { favorites } from '#lib/features/favorites/state.svelte';
+	import { getCachedStations, rememberStations } from '#lib/features/stations/station-cache';
+	import { network } from '#lib/features/network/online.svelte';
 	import { resolve } from '$app/paths';
-	import type { StationResult } from '$lib/types';
+	import type { StationResult } from '#lib/types';
 
 	let isLoading = $state(true);
 	let isRefreshing = $state(false);

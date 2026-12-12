@@ -1,7 +1,7 @@
 // src/lib/features/stations/normalize.ts
 // Boundary helpers: data from imports and the database is not always clean.
 // Normalise once here so every presentation surface sees the same values.
-import type { StationCategory } from '$lib/types';
+import type { StationCategory } from '#lib/types';
 
 /** Category is 1..7 in the source data; anything else becomes the lowest tier. */
 export function normalizeCategory(value: unknown): StationCategory {

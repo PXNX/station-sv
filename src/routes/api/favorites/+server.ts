@@ -1,16 +1,16 @@
 // src/routes/favorites/+server.ts
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '$lib/server/db';
-import { stations } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { stations } from '#lib/server/schema';
 import { inArray } from 'drizzle-orm';
-import { fetchJsonWithTimeout } from '$lib/server/http';
+import { fetchJsonWithTimeout } from '#lib/server/http';
 import {
 	displayCity,
 	normalizeCategory,
 	normalizeCountry,
 	photoUrl as buildPhotoUrl
-} from '$lib/features/stations/normalize';
+} from '#lib/features/stations/normalize';
 
 async function fetchStationPhoto(stationIdGer: number) {
 	const data = await fetchJsonWithTimeout<{

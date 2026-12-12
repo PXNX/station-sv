@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { db } from '$lib/server/db';
-import { pendingEdits, stations, users } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { pendingEdits, stations, users } from '#lib/server/schema';
 import { eq, and } from 'drizzle-orm';
 
 export const load: PageServerLoad = async ({ locals, url }) => {

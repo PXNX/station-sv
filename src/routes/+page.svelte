@@ -1,9 +1,9 @@
 <!-- src/routes/+page.svelte -->
 <script lang="ts">
 	import { onDestroy, untrack } from 'svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto, invalidateAll } from '$app/navigation';
-	import { navigating } from '$app/stores';
+	import { navigating } from '$app/state';
 	import { resolve } from '$app/paths';
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
 	import FluentSearch24Regular from '~icons/fluent/search-24-regular';
@@ -15,15 +15,15 @@
 	import FluentEmojiFaceWithRaisedEyebrow from '~icons/fluent-emoji/face-with-raised-eyebrow';
 	import FluentEmojiStation from '~icons/fluent-emoji/station';
 	import type { PageData } from './$types';
-	import type { StationResult } from '$lib/types';
-	import StationCard from '$lib/components/station/StationCard.svelte';
-	import StationMap from '$lib/components/station/StationMap.svelte';
-	import { AMENITIES } from '$lib/features/stations/amenities';
-	import { getAllCachedStations, rememberStations } from '$lib/features/stations/station-cache';
-	import { recentlyViewed } from '$lib/features/stations/recent.svelte';
-	import { network } from '$lib/features/network/online.svelte';
-	import { INPUT_CLASS } from '$lib/design/tokens';
-	import { Button, Card, EmptyState, PageHeader, Spinner } from '$lib/components/ui';
+	import type { StationResult } from '#lib/types';
+	import StationCard from '#lib/components/station/StationCard.svelte';
+	import StationMap from '#lib/components/station/StationMap.svelte';
+	import { AMENITIES } from '#lib/features/stations/amenities';
+	import { getAllCachedStations, rememberStations } from '#lib/features/stations/station-cache';
+	import { recentlyViewed } from '#lib/features/stations/recent.svelte';
+	import { network } from '#lib/features/network/online.svelte';
+	import { INPUT_CLASS } from '#lib/design/tokens';
+	import { Button, Card, EmptyState, PageHeader, Spinner } from '#lib/components/ui';
 
 	interface Props {
 		data: PageData;
@@ -79,7 +79,7 @@
 	let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 	let request: AbortController | undefined;
 
-	const searching = $derived($navigating !== null);
+	const searching = $derived(navigating.to !== null);
 
 	const effectiveQuery = $derived((localQuery ?? data.query ?? '').trim());
 	const offlineMode = $derived(!network.online && localQuery !== null);
@@ -87,7 +87,7 @@
 	// Keep the input in sync with the URL (back/forward), but not while typing.
 	$effect(() => {
 		const urlQuery = data.query;
-		if (urlQuery && urlQuery !== query && $navigating === null) query = urlQuery;
+		if (urlQuery && urlQuery !== query && navigating.to === null) query = urlQuery;
 	});
 
 	$effect(() => writeJson(FILTER_KEY, filters));
@@ -156,7 +156,7 @@
 			await invalidateAll();
 			return;
 		}
-		await goto(target, { noScroll: true, keepFocus: true });
+		await goto(target, { reset: false });
 	}
 
 	function onSubmit(event: SubmitEvent) {

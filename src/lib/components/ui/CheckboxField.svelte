@@ -1,6 +1,6 @@
 <!-- src/lib/components/ui/CheckboxField.svelte -->
 <script lang="ts">
-	import { CHECKBOX_CLASS, SURFACE_INTERACTIVE, cx, type IconComponent } from '$lib/design/tokens';
+	import { CHECKBOX_CLASS, SURFACE_INTERACTIVE, cx, type IconComponent } from '#lib/design/tokens';
 
 	interface Props {
 		label: string;

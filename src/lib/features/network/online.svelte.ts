@@ -1,7 +1,7 @@
 // src/lib/features/network/online.svelte.ts
 // One shared, reactive view of connectivity. The app uses it to avoid endless
 // spinners and to label data that came from the local cache instead of the network.
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 let online = $state(true);
 let started = false;

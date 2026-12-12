@@ -2,8 +2,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import FluentMap24Regular from '~icons/fluent/map-24-regular';
-	import { getCategoryStyles } from '$lib/features/stations/categories';
-	import type { StationResult } from '$lib/types';
+	import { getCategoryStyles } from '#lib/features/stations/categories';
+	import type { StationResult } from '#lib/types';
 
 	interface Props {
 		stations: StationResult[];

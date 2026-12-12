@@ -1,6 +1,6 @@
 <!-- src/lib/components/ui/TextField.svelte -->
 <script lang="ts">
-	import { INPUT_CLASS, cx } from '$lib/design/tokens';
+	import { INPUT_CLASS, cx } from '#lib/design/tokens';
 
 	interface Props {
 		label: string;

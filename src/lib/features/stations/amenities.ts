@@ -1,8 +1,8 @@
 // src/lib/client/amenities.ts
 // One definition per amenity, shared by the search filters, the station cards
 // and the station detail page, so labels, icons and colours never drift apart.
-import type { IconComponent, Tone } from '$lib/design/tokens';
-import type { StationResult } from '$lib/types';
+import type { IconComponent, Tone } from '#lib/design/tokens';
+import type { StationResult } from '#lib/types';
 import FluentEmojiTwelveOclock from '~icons/fluent-emoji/twelve-oclock';
 import FluentEmojiFire from '~icons/fluent-emoji/fire';
 import FluentEmojiHighVoltage from '~icons/fluent-emoji/high-voltage';

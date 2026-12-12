@@ -1,7 +1,7 @@
 <!-- src/lib/components/ui/PageHeader.svelte -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { cx, type IconComponent } from '$lib/design/tokens';
+	import { cx, type IconComponent } from '#lib/design/tokens';
 
 	interface Props {
 		title: string;

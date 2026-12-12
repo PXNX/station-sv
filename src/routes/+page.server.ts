@@ -1,16 +1,16 @@
 // src/routes/+page.server.ts
 import type { PageServerLoad } from './$types';
-import { db } from '$lib/server/db';
-import { stations } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { stations } from '#lib/server/schema';
 import { or, sql, asc, desc } from 'drizzle-orm';
-import type { StationResult } from '$lib/types';
-import { fetchJsonWithTimeout } from '$lib/server/http';
+import type { StationResult } from '#lib/types';
+import { fetchJsonWithTimeout } from '#lib/server/http';
 import {
 	displayCity,
 	normalizeCategory,
 	normalizeCountry,
 	photoUrl
-} from '$lib/features/stations/normalize';
+} from '#lib/features/stations/normalize';
 
 const FILTER_KEYS = [
 	'open24h',

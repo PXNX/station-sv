@@ -2,11 +2,11 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import '../app.css';
-	import AppHeader from '$lib/components/shell/AppHeader.svelte';
-	import AppFooter from '$lib/components/shell/AppFooter.svelte';
-	import InstallHint from '$lib/components/shell/InstallHint.svelte';
-	import CookieBanner from '$lib/components/shell/CookieBanner.svelte';
-	import { network } from '$lib/features/network/online.svelte';
+	import AppHeader from '#lib/components/shell/AppHeader.svelte';
+	import AppFooter from '#lib/components/shell/AppFooter.svelte';
+	import InstallHint from '#lib/components/shell/InstallHint.svelte';
+	import CookieBanner from '#lib/components/shell/CookieBanner.svelte';
+	import { network } from '#lib/features/network/online.svelte';
 	import FluentCloudOffline24Regular from '~icons/fluent/cloud-offline-24-regular';
 	import { resolve } from '$app/paths';
 	import type { LayoutData } from './$types';

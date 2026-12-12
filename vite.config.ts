@@ -1,8 +1,11 @@
 import tailwindcss from '@tailwindcss/vite';
+import adapter from '@sveltejs/adapter-vercel';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig, type Plugin } from 'vite';
 import Icons from 'unplugin-icons/vite';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 
 /**
  * `vite --mode mock` swaps the Postgres client for the in-memory mock database.
@@ -15,8 +18,8 @@ function mockDatabase(): Plugin {
 	return {
 		name: 'station-mock-database',
 		enforce: 'pre',
-		resolveId(id) {
-			if (id === '$lib/server/db' || id === dbPath) return mockPath;
+		load(id) {
+			if (id.split('?')[0] === dbPath) return readFileSync(mockPath, 'utf8');
 		}
 	};
 }
@@ -24,7 +27,10 @@ function mockDatabase(): Plugin {
 export default defineConfig(({ mode }) => ({
 	plugins: [
 		mode === 'mock' && mockDatabase(),
-		sveltekit(),
+		sveltekit({
+			adapter: adapter({ runtime: 'nodejs22.x' }),
+			preprocess: vitePreprocess()
+		}),
 		tailwindcss(),
 		Icons({
 			compiler: 'svelte',

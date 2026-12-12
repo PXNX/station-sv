@@ -1,6 +1,6 @@
 // src/lib/components/ui/index.ts
 // Shared UI primitives. Import from here so pages stay consistent:
-//   import { Button, Card, PageHeader } from '$lib/components/ui';
+//   import { Button, Card, PageHeader } from '#lib/components/ui';
 export { default as Alert } from './Alert.svelte';
 export { default as Badge } from './Badge.svelte';
 export { default as Button } from './Button.svelte';

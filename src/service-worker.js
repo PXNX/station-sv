@@ -1,10 +1,16 @@
 /// <reference types="@sveltejs/kit" />
-import { build, files, version } from '$service-worker';
+import { assets, immutable, prerendered } from '$app/manifest';
+import { version } from '$app/env';
 
 const CACHE = `cache-${version}`;
 const CACHE_PREFIX = 'cache-';
 const NETWORK_TIMEOUT = 2500;
-const PRECACHE = [...new Set([...build, ...files])];
+
+// Manifest paths are relative to the base path; this app has no base path.
+const toUrl = (path) => (path.startsWith('/') ? path : `/${path}`);
+const PRECACHE = [
+	...new Set([...immutable, ...assets, ...prerendered].map(({ path }) => toUrl(path)))
+];
 
 // Auth and session endpoints must never be served from a cache.
 function isUncacheable(url) {

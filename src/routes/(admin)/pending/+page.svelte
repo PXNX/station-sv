@@ -4,7 +4,7 @@
 	import FluentEmojiCheckMark from '~icons/fluent-emoji/check-mark';
 	import FluentEmojiCrossMark from '~icons/fluent-emoji/cross-mark';
 	import FluentEmojiHourglass from '~icons/fluent-emoji/hourglass-not-done';
-	import { Alert, Badge, Button, Card, EmptyState, PageHeader } from '$lib/components/ui';
+	import { Alert, Badge, Button, Card, EmptyState, PageHeader } from '#lib/components/ui';
 	import { resolve } from '$app/paths';
 
 	let { data, form } = $props();
@@ -99,7 +99,7 @@
 				<Card>
 					{#snippet actions()}
 						<a
-							href={resolve(`/station/${station.eva}`)}
+							href={resolve('/station/[eva]', { eva: String(station.eva) })}
 							class="text-signal-300 decoration-signal-300/40 hover:text-signal-200 text-xs font-semibold underline underline-offset-2"
 						>
 							View station

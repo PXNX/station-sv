@@ -3,7 +3,7 @@
 // in-memory mock database (`MOCK_DB=1 bun run dev:mock`). They intentionally
 // cover every presentation state: all amenities known, all unknown, mixed,
 // missing photo, missing city, long names and all seven categories.
-import type { StationResult } from '$lib/types';
+import type { StationResult } from '#lib/types';
 
 /**
  * Full station record as stored in the `stations` table (camelCase, like the

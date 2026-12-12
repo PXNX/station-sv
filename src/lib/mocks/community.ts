@@ -1,6 +1,6 @@
 // src/lib/mocks/community.ts
 // Users, sessions, pending edits and photo fixtures for the mock database.
-import type { StationPhoto } from '$lib/types';
+import type { StationPhoto } from '#lib/types';
 
 export interface MockUserRow {
 	id: string;

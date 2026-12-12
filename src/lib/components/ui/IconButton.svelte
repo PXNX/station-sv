@@ -1,6 +1,6 @@
 <!-- src/lib/components/ui/IconButton.svelte -->
 <script lang="ts">
-	import { cx, ICON_BUTTON_BASE, type IconComponent } from '$lib/design/tokens';
+	import { cx, ICON_BUTTON_BASE, type IconComponent } from '#lib/design/tokens';
 
 	interface Props {
 		icon: IconComponent;

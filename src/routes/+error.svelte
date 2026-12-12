@@ -1,6 +1,6 @@
 <!-- src/routes/+error.svelte -->
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import FluentSearch24Regular from '~icons/fluent/search-24-regular';
@@ -12,9 +12,9 @@
 	import FluentArrowLeft24Regular from '~icons/fluent/arrow-left-24-regular';
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
 	import FluentArrowClockwise24Regular from '~icons/fluent/arrow-clockwise-24-regular';
-	import { Button } from '$lib/components/ui';
-	import { network } from '$lib/features/network/online.svelte';
-	import { SURFACE_PANEL, cx, type IconComponent } from '$lib/design/tokens';
+	import { Button } from '#lib/components/ui';
+	import { network } from '#lib/features/network/online.svelte';
+	import { SURFACE_PANEL, cx, type IconComponent } from '#lib/design/tokens';
 
 	type ErrorKind =
 		'station' | 'notfound' | 'auth' | 'badrequest' | 'server' | 'offline' | 'generic';

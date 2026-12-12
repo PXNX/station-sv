@@ -1,7 +1,7 @@
 <!-- src/routes/about/+page.svelte -->
 <script lang="ts">
-	import { Card, PageHeader } from '$lib/components/ui';
-	import type { IconComponent } from '$lib/design/tokens';
+	import { Card, PageHeader } from '#lib/components/ui';
+	import type { IconComponent } from '#lib/design/tokens';
 	import FluentEmojiStation from '~icons/fluent-emoji/station';
 	import FluentEmojiInformationSource from '~icons/fluent-emoji/information';
 	import FluentBranchFork24Regular from '~icons/fluent/branch-fork-24-regular';
