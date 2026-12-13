@@ -48,7 +48,9 @@
 	const currentPhotoUrl = $derived(photoUrl(photoBaseUrl, photos?.[selectedPhotoIndex]?.path));
 	const photoDate = $derived(photos?.[selectedPhotoIndex]?.createdAt);
 	const uploadUrl = $derived(
-		`https://map.railway-stations.org/upload.php?countryCode=${station.country.toLowerCase()}&stationId=${station.station_id_ger}`
+		station.station_id_ger
+			? `https://map.railway-stations.org/upload.php?countryCode=${station.country.toLowerCase()}&stationId=${station.station_id_ger}`
+			: null
 	);
 	const transports = $derived(operations?.availableTransports ?? []);
 	const unknownFields = $derived(
@@ -74,12 +76,19 @@
 		recentlyViewed.load();
 	});
 
+	// SvelteKit reuses this component between stations, so a photo index from
+	// the previous station could point past the new station's photos.
+	$effect(() => {
+		station.eva;
+		selectedPhotoIndex = 0;
+	});
+
 	$effect(() => {
 		const summary: StationResult = {
 			...station,
 			city: station.city ?? null,
 			category: station.category as StationResult['category'],
-			photoUrl: currentPhotoUrl
+			photoUrl: photoUrl(photoBaseUrl, photos?.[0]?.path)
 		};
 		// These helpers read and write module state; keep them out of the
 		// reactive graph so the effect cannot re-trigger itself.
@@ -144,11 +153,13 @@
 				active={isFavorite}
 				onclick={() => favorites.toggle(station.eva)}
 			/>
-			<IconButton
-				icon={FluentEdit24Regular}
-				label="Edit station details"
-				href={resolve('/(authorized)/station/[eva]/edit', { eva: String(station.eva) })}
-			/>
+			{#if data.user}
+				<IconButton
+					icon={FluentEdit24Regular}
+					label="Edit station details"
+					href={resolve('/(authorized)/station/[eva]/edit', { eva: String(station.eva) })}
+				/>
+			{/if}
 		</div>
 	</div>
 
@@ -188,6 +199,8 @@
 				<DetailImage
 					src={currentPhotoUrl}
 					alt="Station photo by {photos[selectedPhotoIndex].photographer}"
+					loading="eager"
+					fetchpriority="high"
 					class="h-60 w-full sm:h-72 lg:h-80"
 				/>
 
@@ -231,14 +244,16 @@
 				<div class="flex h-60 flex-col items-center justify-center gap-2 text-center lg:h-80">
 					<FluentCamera24Regular class="size-10 text-white/30" />
 					<p class="text-sm text-white/50">No photo for this station yet.</p>
-					<a
-						href={uploadUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="text-signal-300 decoration-signal-300/40 hover:text-signal-200 text-sm font-semibold underline underline-offset-2"
-					>
-						Add one
-					</a>
+					{#if uploadUrl}
+						<a
+							href={uploadUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="text-signal-300 decoration-signal-300/40 hover:text-signal-200 text-sm font-semibold underline underline-offset-2"
+						>
+							Add one
+						</a>
+					{/if}
 				</div>
 			{/if}
 		</div>
@@ -320,7 +335,7 @@
 						Platform plan
 					</Button>
 				{/if}
-				{#if station.latitude && station.longitude}
+				{#if station.latitude != null && station.longitude != null}
 					<Button
 						variant="secondary"
 						href="https://www.google.com/maps/search/?api=1&query={station.latitude},{station.longitude}"

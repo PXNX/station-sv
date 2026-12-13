@@ -6,11 +6,19 @@
 	interface Props {
 		src?: string;
 		alt: string;
+		loading?: 'lazy' | 'eager';
+		fetchpriority?: 'auto' | 'high' | 'low';
 
 		class?: string;
 	}
 
-	let { src, alt, class: className = '' }: Props = $props();
+	let {
+		src,
+		alt,
+		loading = 'lazy',
+		fetchpriority = 'auto',
+		class: className = ''
+	}: Props = $props();
 
 	let loaded = $state(false);
 	let error = $state(false);
@@ -40,9 +48,9 @@
 			bind:this={img}
 			{src}
 			{alt}
-			loading="lazy"
+			{loading}
 			decoding="async"
-			fetchpriority="auto"
+			{fetchpriority}
 			class="size-full object-cover transition-opacity duration-300 {loaded
 				? 'opacity-100'
 				: 'opacity-0'}"
