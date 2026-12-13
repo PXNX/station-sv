@@ -16,6 +16,7 @@ const station = (eva: number): StationResult => ({
 
 beforeEach(() => {
 	localStorage.clear();
+	clearStationCache();
 	vi.useRealTimers();
 });
 

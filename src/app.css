@@ -96,11 +96,22 @@
 @layer base {
 	html {
 		scroll-behavior: smooth;
+		background-color: var(--color-ink-950);
 	}
 
 	body {
 		min-height: 100dvh;
-		background-color: var(--color-ink-950);
+		color: rgb(255 255 255 / 0.92);
+	}
+
+	/* A fixed backdrop instead of `background-attachment: fixed`, which forces
+	   a repaint on every scroll frame on mobile. */
+	body::before {
+		content: '';
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
 		background-image:
 			linear-gradient(rgb(148 163 184 / 0.045) 1px, transparent 1px),
 			linear-gradient(90deg, rgb(148 163 184 / 0.045) 1px, transparent 1px),
@@ -111,8 +122,6 @@
 			48px 48px,
 			auto,
 			auto;
-		background-attachment: fixed;
-		color: rgb(255 255 255 / 0.92);
 	}
 
 	::selection {

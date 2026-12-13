@@ -14,15 +14,22 @@ export interface CachedStation {
 
 type StationCache = Record<number, CachedStation>;
 
+// The cache is read and written on nearly every navigation, so keep one copy in
+// memory and persist it lazily instead of parsing the whole JSON each time.
+let memory: StationCache | null = null;
+let writeTimer: ReturnType<typeof setTimeout> | undefined;
+
 function read(): StationCache {
 	if (!browser) return {};
+	if (memory) return memory;
 	try {
 		const raw = localStorage.getItem(KEY);
 		const parsed = raw ? JSON.parse(raw) : {};
-		return parsed && typeof parsed === 'object' ? (parsed as StationCache) : {};
+		memory = parsed && typeof parsed === 'object' ? (parsed as StationCache) : {};
 	} catch {
-		return {};
+		memory = {};
 	}
+	return memory;
 }
 
 function write(cache: StationCache) {
@@ -32,6 +39,25 @@ function write(cache: StationCache) {
 	} catch {
 		// Storage can be full or disabled — the app still works, just without this cache.
 	}
+}
+
+function scheduleWrite() {
+	if (writeTimer) clearTimeout(writeTimer);
+	writeTimer = setTimeout(flush, 250);
+}
+
+function flush() {
+	if (writeTimer) clearTimeout(writeTimer);
+	writeTimer = undefined;
+	if (memory) write(memory);
+}
+
+if (browser) {
+	// Don't lose a pending write when the page is navigated away or hidden.
+	addEventListener('pagehide', flush);
+	document.addEventListener('visibilitychange', () => {
+		if (document.visibilityState === 'hidden') flush();
+	});
 }
 
 /** Add or refresh station summaries, keeping the cache bounded. */
@@ -48,7 +74,8 @@ export function rememberStations(stations: StationResult[]) {
 		.sort((a, b) => b[1].savedAt - a[1].savedAt)
 		.slice(0, MAX_ENTRIES);
 
-	write(Object.fromEntries(entries) as StationCache);
+	memory = Object.fromEntries(entries) as StationCache;
+	scheduleWrite();
 }
 
 /** Return cached stations in the requested order, skipping missing entries. */
@@ -69,6 +96,9 @@ export function getAllCachedStations(): StationResult[] {
 
 export function clearStationCache() {
 	if (!browser) return;
+	if (writeTimer) clearTimeout(writeTimer);
+	writeTimer = undefined;
+	memory = {};
 	try {
 		localStorage.removeItem(KEY);
 	} catch {

@@ -6,7 +6,6 @@ import { stations, stationOperations } from '#lib/server/schema';
 import { eq } from 'drizzle-orm';
 import { fetchJsonWithTimeout } from '#lib/server/http';
 import { mockMode } from '#lib/server/mock-mode';
-import { mockStationPhotos } from '#lib/mocks';
 import { displayCity, normalizeCategory, normalizeCountry } from '#lib/features/stations/normalize';
 import type { StationPhoto } from '#lib/types';
 
@@ -23,10 +22,6 @@ async function fetchStationPhotos(stationIdGer: number) {
 	};
 }
 
-function getStationImageUrl(stationIdGer: number): string {
-	return `https://map.railway-stations.org/station.php?stationId=${stationIdGer}`;
-}
-
 function getStationPdfUrl(stationIdGer: number): string {
 	return `https://www.bahnhof.de/downloads/station-plans/${stationIdGer}.pdf`;
 }
@@ -37,31 +32,31 @@ export const load: PageServerLoad = async ({ params }) => {
 		throw error(400, 'Invalid EVA number');
 	}
 
-	// Try to find station in database
-	const dbStation = await db.select().from(stations).where(eq(stations.eva, eva)).limit(1);
+	// Try to find station in database, together with its operations - neither
+	// query depends on the other.
+	const [dbStation, operationsRows] = await Promise.all([
+		db.select().from(stations).where(eq(stations.eva, eva)).limit(1),
+		db.select().from(stationOperations).where(eq(stationOperations.stationEva, eva)).limit(1)
+	]);
 	const station = dbStation[0];
+	const operations = operationsRows[0];
 
 	// If not in database, we can't create it without knowing the stationIdGer
 	if (!station) {
 		throw error(404, 'Station not found in database. Please add it first.');
 	}
 
-	const [operations] = await db
-		.select()
-		.from(stationOperations)
-		.where(eq(stationOperations.stationEva, eva))
-		.limit(1);
-
 	// Fetch photos if we have a stationIdGer
 	let photoData = null;
-	let imageUrl = null;
 	let pdfUrl = null;
 
 	if (station.stationIdGER) {
-		photoData = mockMode
-			? { photoBaseUrl: '/', photos: mockStationPhotos }
-			: await fetchStationPhotos(station.stationIdGER);
-		imageUrl = getStationImageUrl(station.stationIdGER);
+		if (mockMode) {
+			const { mockStationPhotos } = await import('#lib/mocks');
+			photoData = { photoBaseUrl: '/', photos: mockStationPhotos };
+		} else {
+			photoData = await fetchStationPhotos(station.stationIdGER);
+		}
 		pdfUrl = getStationPdfUrl(station.stationIdGER);
 	}
 
@@ -103,7 +98,6 @@ export const load: PageServerLoad = async ({ params }) => {
 			: null,
 		photos: photoData?.photos || [],
 		photoBaseUrl: photoData?.photoBaseUrl || 'https://api.railway-stations.org/photos/',
-		imageUrl: imageUrl,
 		pdfUrl: pdfUrl
 	};
 };

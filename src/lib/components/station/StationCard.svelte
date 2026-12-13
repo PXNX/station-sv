@@ -27,9 +27,6 @@
 		event.preventDefault();
 		if (opening) return;
 		opening = true;
-
-		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (!reduceMotion) await new Promise((resolve) => window.setTimeout(resolve, 340));
 		await goto(`/station/${station.eva}`);
 	}
 </script>
