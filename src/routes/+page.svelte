@@ -1,6 +1,6 @@
 <!-- src/routes/+page.svelte -->
 <script lang="ts">
-	import { onDestroy, untrack } from 'svelte';
+	import { onDestroy, onMount, untrack } from 'svelte';
 	import { browser } from '$app/env';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { navigating } from '$app/state';
@@ -87,25 +87,23 @@
 		}
 	}
 
-	const savedFilters = readJson<Record<string, boolean>>(FILTER_KEY, {});
-
-	// Seed from the URL/localStorage once; later URL changes are handled by effects.
+	// Seed from the URL only; localStorage is read after mount so the server and
+	// client render the same markup.
 	let query = $state(untrack(() => data.query ?? ''));
 	let filters = $state<Record<string, boolean>>(
 		Object.fromEntries(
 			AMENITIES.map(({ key }) => [
 				key,
-				untrack(() => data.filters?.[key as keyof typeof data.filters]) ??
-					savedFilters[key] ??
-					false
+				untrack(() => data.filters?.[key as keyof typeof data.filters]) ?? false
 			])
 		)
 	);
 	let sort = $state<'relevance' | 'name'>('relevance');
 	let view = $state<'list' | 'map'>('list');
-	let recent = $state<string[]>(readJson<string[]>(RECENT_KEY, []));
+	let recent = $state<string[]>([]);
 	let suggestions = $state<{ id?: string; name: string }[]>([]);
 	let showSuggestions = $state(false);
+	let activeSuggestion = $state(-1);
 	let sortMenu = $state<HTMLDetailsElement>();
 	// The map is heavy (SVG projection + all markers), so it loads on demand.
 	let MapView = $state<typeof StationMapType | null>(null);
@@ -145,6 +143,16 @@
 	$effect(() => recentlyViewed.load());
 	$effect(() => rememberStations(data.stations ?? []));
 
+	onMount(() => {
+		const savedFilters = readJson<Record<string, boolean>>(FILTER_KEY, {});
+		for (const { key } of AMENITIES) {
+			if (data.filters?.[key as keyof typeof data.filters] === undefined && savedFilters[key]) {
+				filters[key] = true;
+			}
+		}
+		recent = readJson<string[]>(RECENT_KEY, []);
+	});
+
 	// Reconnecting: drop the local override so server results take over again.
 	$effect(() => {
 		if (network.online && localQuery !== null) localQuery = null;
@@ -173,7 +181,6 @@
 	});
 
 	const hasSearched = $derived(effectiveQuery.length >= 2);
-	const resultsKey = $derived(`${effectiveQuery}|${activeFilterCount}|${sort}|${view}`);
 	const recentStations = $derived(recentlyViewed.stations);
 
 	function remember(term: string) {
@@ -210,25 +217,20 @@
 	}
 
 	function onSubmit(event: SubmitEvent) {
+		event.preventDefault();
 		const trimmed = query.trim();
-		if (trimmed.length < 2) {
-			event.preventDefault();
-			return;
-		}
-		if (!network.online) {
-			event.preventDefault();
-			runSearch(trimmed);
-			return;
-		}
-		remember(trimmed);
-		showSuggestions = false;
-		suggestions = [];
+		if (trimmed.length < 2) return;
+		runSearch(trimmed);
 	}
+
+	const suggestionCache = new Map<string, { id?: string; name: string }[]>();
 
 	function onInput() {
 		clearTimeout(debounceTimer);
 		request?.abort();
-		if (query.trim().length < 2) {
+		activeSuggestion = -1;
+		const term = query.trim();
+		if (term.length < 2) {
 			suggestions = [];
 			showSuggestions = false;
 			return;
@@ -237,16 +239,26 @@
 			suggestions = [];
 			return;
 		}
+		const cached = suggestionCache.get(term);
+		if (cached) {
+			suggestions = cached;
+			showSuggestions = cached.length > 0;
+			return;
+		}
 		debounceTimer = setTimeout(async () => {
 			request = new AbortController();
 			try {
 				const response = await fetch(
-					`https://bahn.expert/api/hafas/v1/locations?query=${encodeURIComponent(query.trim())}`,
+					`https://bahn.expert/api/hafas/v1/locations?query=${encodeURIComponent(term)}`,
 					{ signal: request.signal }
 				);
 				const payload = await response.json();
-				suggestions = Array.isArray(payload) ? payload.slice(0, 6) : [];
-				showSuggestions = suggestions.length > 0;
+				const next = Array.isArray(payload) ? payload.slice(0, 6) : [];
+				suggestionCache.set(term, next);
+				// The input may have changed while the request was in flight.
+				if (query.trim() !== term) return;
+				suggestions = next;
+				showSuggestions = next.length > 0;
 			} catch (error) {
 				if (error instanceof DOMException && error.name === 'AbortError') return;
 				suggestions = [];
@@ -254,8 +266,35 @@
 		}, 250);
 	}
 
+	function onSearchKeydown(event: KeyboardEvent) {
+		if (!showSuggestions || suggestions.length === 0) return;
+		if (event.key === 'ArrowDown') {
+			event.preventDefault();
+			activeSuggestion = (activeSuggestion + 1) % suggestions.length;
+		} else if (event.key === 'ArrowUp') {
+			event.preventDefault();
+			activeSuggestion = (activeSuggestion - 1 + suggestions.length) % suggestions.length;
+		} else if (event.key === 'Enter' && activeSuggestion >= 0) {
+			event.preventDefault();
+			selectSuggestion(suggestions[activeSuggestion]);
+		} else if (event.key === 'Escape') {
+			showSuggestions = false;
+			activeSuggestion = -1;
+		}
+	}
+
+	// Close the suggestions only when focus actually leaves the search box.
+	function onFocusOut(event: FocusEvent) {
+		const next = event.relatedTarget as Node | null;
+		if (next && event.currentTarget instanceof HTMLElement && event.currentTarget.contains(next)) {
+			return;
+		}
+		showSuggestions = false;
+	}
+
 	function selectSuggestion(station: { name: string }) {
 		query = station.name;
+		activeSuggestion = -1;
 		runSearch(station.name);
 	}
 
@@ -271,6 +310,10 @@
 
 <svelte:head>
 	<title>Station Atlas · Explore</title>
+	<meta
+		name="description"
+		content="Find train stations with the amenities that matter to you — community-maintained, open data, across Europe."
+	/>
 </svelte:head>
 
 <PageHeader
@@ -281,7 +324,7 @@
 
 <Card class="mb-6 overflow-visible" padding="lg">
 	<form method="GET" action={resolve('/')} onsubmit={onSubmit} class="space-y-6">
-		<div class="relative">
+		<div class="relative" onfocusout={onFocusOut}>
 			<div class="relative">
 				<FluentSearch24Regular
 					class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-white/35"
@@ -294,10 +337,17 @@
 					class="{INPUT_CLASS} py-4 pr-12 pl-12 text-base"
 					bind:value={query}
 					oninput={onInput}
+					onkeydown={onSearchKeydown}
 					onfocus={() => suggestions.length > 0 && (showSuggestions = true)}
-					onblur={() => setTimeout(() => (showSuggestions = false), 160)}
 					autocomplete="off"
 					aria-label="Station or city"
+					role="combobox"
+					aria-expanded={showSuggestions && suggestions.length > 0}
+					aria-controls="station-suggestions"
+					aria-autocomplete="list"
+					aria-activedescendant={activeSuggestion >= 0
+						? `station-suggestion-${activeSuggestion}`
+						: undefined}
 				/>
 				{#if searching}
 					<Spinner size="sm" class="absolute top-1/2 right-4 -translate-y-1/2" />
@@ -306,12 +356,21 @@
 
 			{#if showSuggestions && suggestions.length > 0}
 				<ul
+					id="station-suggestions"
 					class="menu animate-pop bg-ink-800/95 absolute z-50 mt-2 max-h-64 w-full flex-nowrap overflow-y-auto rounded-2xl border border-white/12 p-1.5 shadow-2xl shadow-black/50 backdrop-blur-xl"
+					role="listbox"
 					aria-label="Station suggestions"
 				>
-					{#each suggestions as suggestion (suggestion.id || suggestion.name)}
-						<li>
-							<button type="button" onclick={() => selectSuggestion(suggestion)}>
+					{#each suggestions as suggestion, index (suggestion.id || suggestion.name)}
+						<li role="none">
+							<button
+								id="station-suggestion-{index}"
+								type="button"
+								role="option"
+								aria-selected={index === activeSuggestion}
+								class={index === activeSuggestion ? 'menu-active' : ''}
+								onclick={() => selectSuggestion(suggestion)}
+							>
 								<FluentLocation24Regular class="text-signal-300 size-4 shrink-0" />
 								<span class="min-w-0 grow truncate text-sm font-medium">
 									{suggestion.name}
@@ -336,7 +395,7 @@
 			<div class="flex flex-wrap gap-2">
 				{#each AMENITIES as amenity (amenity.key)}
 					<label
-						class="group inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-all duration-200 select-none active:scale-95 {filters[
+						class="group inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-all duration-200 select-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal-400 active:scale-95 {filters[
 							amenity.key
 						]
 							? 'border-signal-400/50 bg-signal-400/15 text-signal-200 shadow-signal-500/10 shadow-sm'
@@ -450,7 +509,7 @@
 			</div>
 
 			<details bind:this={sortMenu} class="dropdown dropdown-end">
-				<summary class="btn btn-ghost btn-sm gap-2">
+				<summary class="btn btn-ghost btn-sm gap-2" aria-label="Sort results">
 					<FluentArrowSort24Regular class="size-4" />
 					<span class="hidden sm:inline">{sort === 'relevance' ? 'Best match' : 'Name A–Z'}</span>
 				</summary>
@@ -480,27 +539,33 @@
 		</div>
 	</div>
 
-	{#key resultsKey}
-		{#if view === 'list'}
-			<div class="stagger grid gap-3 xl:grid-cols-2">
-				{#each results as station (station.eva)}
-					<StationCard {station} />
-				{/each}
-			</div>
-		{:else}
-			<div class="animate-fade-up">
-				{#if MapView}
-					<MapView stations={results} />
-				{:else}
-					<div
-						class="flex h-80 items-center justify-center rounded-2xl border border-white/10 bg-slate-900/60"
-					>
-						<Spinner />
-					</div>
-				{/if}
-			</div>
-		{/if}
-	{/key}
+	{#if view === 'list'}
+		<div class="stagger grid gap-3 xl:grid-cols-2">
+			{#each results as station (station.eva)}
+				<StationCard {station} />
+			{/each}
+		</div>
+	{:else}
+		<div class="animate-fade-up">
+			{#if MapView}
+				<MapView stations={results} />
+			{:else}
+				<div
+					class="flex h-80 items-center justify-center rounded-2xl border border-white/10 bg-slate-900/60"
+				>
+					<Spinner />
+				</div>
+			{/if}
+		</div>
+	{/if}
+{:else if data.searchFailed}
+	<EmptyState
+		icon={FluentCloudOffline24Regular}
+		title="Search is unavailable"
+		description="The station database could not be reached. Try again in a moment."
+	>
+		<Button onclick={() => invalidateAll()}>Try again</Button>
+	</EmptyState>
 {:else}
 	<EmptyState
 		icon={offlineMode ? FluentCloudOffline24Regular : FluentEmojiFaceWithRaisedEyebrow}

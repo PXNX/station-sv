@@ -63,7 +63,7 @@ async function fetchStationPhotos(stationIds: { country: string; germanId: numbe
  */
 async function searchStationsInDB(query: string) {
 	try {
-		return await db
+		const rows = await db
 			.select({
 				eva: stations.eva,
 				stationIdGER: stations.stationIdGER,
@@ -105,23 +105,23 @@ async function searchStationsInDB(query: string) {
 			)
 			.orderBy(desc(sql`similarity_score`), asc(stations.category))
 			.limit(40);
+		return { stations: rows, failed: false };
 	} catch (error) {
 		console.error('Database query error:', error);
 		try {
 			const like = `%${query.toLowerCase()}%`;
-			return (
-				await db
-					.select()
-					.from(stations)
-					.where(
-						or(sql`LOWER(${stations.name}) LIKE ${like}`, sql`LOWER(${stations.city}) LIKE ${like}`)
-					)
-					.orderBy(asc(stations.category))
-					.limit(40)
-			).map((r) => ({ ...r, similarityScore: 0 }));
+			const rows = await db
+				.select()
+				.from(stations)
+				.where(
+					or(sql`LOWER(${stations.name}) LIKE ${like}`, sql`LOWER(${stations.city}) LIKE ${like}`)
+				)
+				.orderBy(asc(stations.category))
+				.limit(40);
+			return { stations: rows.map((r) => ({ ...r, similarityScore: 0 })), failed: false };
 		} catch (fallbackError) {
 			console.error('Fallback query error:', fallbackError);
-			return [];
+			return { stations: [], failed: true };
 		}
 	}
 }
@@ -191,8 +191,11 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		])
 	) as Record<FilterKey, boolean>;
 
-	const base = { query, filters, user: locals.user, session: locals.session };
+	const base = { query, filters, user: locals.user, session: locals.session, searchFailed: false };
 	if (query.length < 2) return { ...base, stations: [] };
 
-	return { ...base, stations: await enrichStations(await searchStationsInDB(query)) };
+	const { stations: rows, failed } = await searchStationsInDB(query);
+	if (failed) return { ...base, stations: [], searchFailed: true };
+
+	return { ...base, stations: await enrichStations(rows) };
 };
