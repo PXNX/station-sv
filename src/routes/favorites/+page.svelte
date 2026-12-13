@@ -69,6 +69,7 @@
 
 		// Render cached favorites immediately — no spinner on slow connections.
 		stations = getCachedStations(evas);
+		if (stations.length > 0) isLoading = false;
 
 		if (network.online) {
 			refresh(evas);
