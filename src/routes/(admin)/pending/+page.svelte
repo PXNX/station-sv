@@ -4,19 +4,11 @@
 	import FluentEmojiCheckMark from '~icons/fluent-emoji/check-mark';
 	import FluentEmojiCrossMark from '~icons/fluent-emoji/cross-mark';
 	import FluentEmojiHourglass from '~icons/fluent-emoji/hourglass-not-done';
+	import { formatDateTime } from '#lib/utils/format';
 	import { Alert, Badge, Button, Card, EmptyState, PageHeader } from '#lib/components/ui';
 	import { resolve } from '$app/paths';
 
 	let { data, form } = $props();
-
-	function formatDate(date: Date | string) {
-		return new Date(date).toLocaleString('en-GB', {
-			day: 'numeric',
-			month: 'short',
-			hour: '2-digit',
-			minute: '2-digit'
-		});
-	}
 
 	function formatValue(value: unknown): string {
 		if (value === null || value === undefined || value === '') return 'Not set';
@@ -49,15 +41,19 @@
 			['WiFi data limit', 'wifiHasLimit', 'wifi_has_limit'],
 			['WiFi notes', 'wifiNotes', 'wifi_notes'],
 			['Additional info', 'additionalInfo', 'additional_info']
-		].map(([label, editKey, stationKey]) => ({
-			label: label as string,
-			oldValue: station[stationKey as string],
-			newValue: edit[editKey as string],
-			hasChanged:
-				edit[editKey as string] !== null &&
-				edit[editKey as string] !== undefined &&
-				edit[editKey as string] !== station[stationKey as string]
-		}));
+		].map(([label, editKey, stationKey]) => {
+			const oldValue = station[stationKey as string];
+			const newValue = edit[editKey as string];
+			// An empty string and null both mean "not set", so clearing a field
+			// shows up as a change instead of being filtered out.
+			const normalize = (value: unknown) => (value === '' || value === undefined ? null : value);
+			return {
+				label: label as string,
+				oldValue,
+				newValue,
+				hasChanged: newValue !== undefined && normalize(newValue) !== normalize(oldValue)
+			};
+		});
 
 		return fields.filter((f) => f.hasChanged);
 	}
@@ -112,7 +108,7 @@
 							<p class="mt-1 text-xs text-white/45">
 								{#if data.isAdmin}Submitted by {user.name} ·
 								{/if}
-								{formatDate(edit.createdAt)}
+								{formatDateTime(edit.createdAt)}
 							</p>
 						</div>
 						<Badge tone="warning"

@@ -114,12 +114,17 @@
 			update: () => Promise<void>;
 		}) => {
 			await update();
-			hasSubmitted = true;
 			isSubmitting = false;
 			if (result.type === 'success' || result.type === 'redirect') {
+				hasSubmitted = true;
 				goto(`/station/${station.eva}`);
 			} else if (result.location) {
+				hasSubmitted = true;
 				goto(result.location);
+			} else {
+				// Keep the form editable after a failed save: re-enable the submit
+				// button and the unsaved-changes guard.
+				allowNavigation = false;
 			}
 		};
 	}

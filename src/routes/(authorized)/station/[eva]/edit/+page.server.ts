@@ -14,25 +14,27 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		throw error(400, 'Invalid station ID');
 	}
 
-	const dbStation = await db.select().from(stations).where(eq(stations.eva, eva)).limit(1);
+	// The station and the user's pending edit for it are independent lookups.
+	const [dbStation, userPendingEdits] = await Promise.all([
+		db.select().from(stations).where(eq(stations.eva, eva)).limit(1),
+		db
+			.select()
+			.from(pendingEdits)
+			.where(
+				and(
+					eq(pendingEdits.stationEva, eva),
+					eq(pendingEdits.userId, locals.user.id),
+					eq(pendingEdits.status, 'pending')
+				)
+			)
+			.limit(1)
+	]);
+
 	if (!dbStation[0]) {
 		throw error(404, 'Station not found');
 	}
 
 	const station = dbStation[0];
-
-	// Check if user has pending edits for this station
-	const userPendingEdits = await db
-		.select()
-		.from(pendingEdits)
-		.where(
-			and(
-				eq(pendingEdits.stationEva, eva),
-				eq(pendingEdits.userId, locals.user.id),
-				eq(pendingEdits.status, 'pending')
-			)
-		)
-		.limit(1);
 
 	const hasPendingEdit = userPendingEdits.length > 0;
 	const pendingEdit = hasPendingEdit ? userPendingEdits[0] : null;
