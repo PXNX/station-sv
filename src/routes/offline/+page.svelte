@@ -4,12 +4,20 @@
 	import { Button, Card, PageHeader } from '#lib/components/ui';
 	import { favorites } from '#lib/features/favorites/state.svelte';
 	import { network } from '#lib/features/network/online.svelte';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 
 	$effect(() => {
 		favorites.load();
 		network.start();
 	});
+
+	// This page is prerendered, so reloading it would only show it again. Retry
+	// the page that actually failed instead.
+	function retry() {
+		if (history.length > 1) history.back();
+		else goto(resolve('/'));
+	}
 </script>
 
 <svelte:head>
@@ -43,7 +51,7 @@
 			{/if}
 
 			<div class="flex flex-wrap gap-3">
-				<Button onclick={() => location.reload()} disabled={!network.online}>Try again</Button>
+				<Button onclick={retry}>Try again</Button>
 				<Button variant="secondary" href={resolve('/favorites')}>View favorites</Button>
 			</div>
 		</div>

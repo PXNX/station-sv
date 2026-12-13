@@ -22,16 +22,17 @@
 </script>
 
 <svelte:head>
-	<title>Station Atlas</title>
-	<meta
-		name="description"
-		content="Find train stations with the amenities that matter to you — community-maintained, open data, across Europe."
-	/>
 	<meta name="theme-color" content="#060a12" />
 	<meta name="view-transition" content="same-origin" />
 </svelte:head>
 
 <div class="flex min-h-dvh">
+	<a
+		href="#main-content"
+		class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-950"
+	>
+		Skip to content
+	</a>
 	<AppSidebar user={data.user} />
 
 	<div class="flex min-h-dvh min-w-0 flex-1 flex-col">
@@ -47,7 +48,10 @@
 			</a>
 		{/if}
 
-		<main class="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 sm:px-6 lg:px-8 lg:pt-6">
+		<main
+			id="main-content"
+			class="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 sm:px-6 lg:px-8 lg:pt-6"
+		>
 			{@render children()}
 		</main>
 

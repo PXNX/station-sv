@@ -83,14 +83,16 @@
 					<p class="truncate text-sm font-semibold text-white">{user.name ?? 'Signed in'}</p>
 					<p class="text-[11px] text-white/35">Account</p>
 				</div>
-				<a
-					href={resolve('/(authorized)/auth/logout')}
-					class="btn btn-ghost btn-xs btn-circle ml-auto"
-					aria-label="Sign out"
-					title="Sign out"
-				>
-					<FluentSignOut24Regular class="size-4" />
-				</a>
+				<form method="POST" action={resolve('/(authorized)/auth/logout')} class="ml-auto">
+					<button
+						type="submit"
+						class="btn btn-ghost btn-xs btn-circle"
+						aria-label="Sign out"
+						title="Sign out"
+					>
+						<FluentSignOut24Regular class="size-4" />
+					</button>
+				</form>
 			</div>
 		{:else}
 			<a href={resolve('/auth/login')} class="btn btn-outline btn-sm btn-block">

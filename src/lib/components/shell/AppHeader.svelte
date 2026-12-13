@@ -47,13 +47,19 @@
 							</li>
 						{/if}
 						<li>
-							<a href={resolve('/(authorized)/auth/logout')}>
+							<button type="submit" form="header-logout">
 								<FluentSignOut24Regular class="size-4" />
 								Sign out
-							</a>
+							</button>
 						</li>
 					</ul>
 				</details>
+				<form
+					id="header-logout"
+					method="POST"
+					action={resolve('/(authorized)/auth/logout')}
+					class="hidden"
+				></form>
 			{:else}
 				<a href={resolve('/auth/login')} class="btn btn-ghost btn-sm gap-1.5">
 					<FluentPerson24Regular class="size-4" />

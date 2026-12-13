@@ -6,13 +6,20 @@
 	import { Button } from '#lib/components/ui';
 	import FluentEmojiCookie from '~icons/fluent-emoji/cookie';
 
-	onMount(() => consent.load());
+	onMount(() => {
+		mounted = true;
+		consent.load();
+	});
+
+	// The consent state lives in localStorage, so render only after mount to
+	// avoid flashing the banner for visitors who already decided.
+	let mounted = $state(false);
 </script>
 
-{#if consent.decided === false}
+{#if mounted && consent.decided === false}
 	<div
 		class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-2xl"
-		role="dialog"
+		role="region"
 		aria-label="Cookie settings"
 	>
 		<div
