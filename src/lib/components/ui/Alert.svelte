@@ -36,7 +36,7 @@
 		ALERT_TONE[tone],
 		className
 	)}
-	role="status"
+	role={tone === 'danger' ? 'alert' : 'status'}
 >
 	{#if Icon}<Icon class="mt-0.5 size-5 shrink-0" />{/if}
 	<div class="min-w-0 grow space-y-1">

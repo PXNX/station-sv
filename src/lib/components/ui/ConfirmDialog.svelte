@@ -25,6 +25,16 @@
 		oncancel
 	}: Props = $props();
 
+	let dialog = $state<HTMLDialogElement>();
+
+	// Use the native modal dialog so focus is trapped, the page behind is
+	// inert, Escape works and focus returns to the trigger on close.
+	$effect(() => {
+		if (!dialog) return;
+		if (open && !dialog.open) dialog.showModal();
+		else if (!open && dialog.open) dialog.close();
+	});
+
 	function cancel() {
 		open = false;
 		oncancel?.();
@@ -45,25 +55,28 @@
 
 <svelte:window {onkeydown} />
 
-{#if open}
-	<dialog class="modal modal-open" open>
-		<div
-			class="modal-box border border-white/12 bg-slate-900/95 text-white shadow-2xl backdrop-blur-md"
-		>
-			<h3 class="text-lg font-bold">{title}</h3>
-			<p class="py-4 text-white/75">{message}</p>
-			<div class="modal-action">
-				<Button variant="ghost" onclick={cancel}>{cancelLabel}</Button>
-				<Button variant={tone === 'danger' ? 'danger' : 'primary'} onclick={confirm}>
-					{confirmLabel}
-				</Button>
-			</div>
+<dialog
+	bind:this={dialog}
+	class="modal"
+	aria-labelledby="confirm-dialog-title"
+	onclose={() => open && cancel()}
+>
+	<div
+		class="modal-box border border-white/12 bg-slate-900/95 text-white shadow-2xl backdrop-blur-md"
+	>
+		<h3 id="confirm-dialog-title" class="text-lg font-bold">{title}</h3>
+		<p class="py-4 text-white/75">{message}</p>
+		<div class="modal-action">
+			<Button variant="ghost" onclick={cancel}>{cancelLabel}</Button>
+			<Button variant={tone === 'danger' ? 'danger' : 'primary'} onclick={confirm}>
+				{confirmLabel}
+			</Button>
 		</div>
-		<button
-			type="button"
-			class="modal-backdrop cursor-default"
-			aria-label="Close dialog"
-			onclick={cancel}
-		></button>
-	</dialog>
-{/if}
+	</div>
+	<button
+		type="button"
+		class="modal-backdrop cursor-default"
+		aria-label="Close dialog"
+		onclick={cancel}
+	></button>
+</dialog>

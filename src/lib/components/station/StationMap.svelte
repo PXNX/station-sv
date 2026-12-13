@@ -38,7 +38,7 @@
 			viewBox="0 0 100 100"
 			preserveAspectRatio="xMidYMid meet"
 			class="aspect-[2/1] max-h-[28rem] w-full"
-			role="img"
+			role="group"
 			aria-label="Map of {points.length} stations"
 		>
 			{#each [20, 40, 60, 80] as line (line)}
@@ -65,12 +65,12 @@
 					role="button"
 					tabindex="0"
 					aria-label="Select {point.station.name}"
-					class="cursor-pointer"
+					class="group cursor-pointer focus:outline-none"
 					onclick={() => (selected = selected === point.station.eva ? null : point.station.eva)}
 					onkeydown={(event) => {
 						if (event.key === 'Enter' || event.key === ' ') {
 							event.preventDefault();
-							selected = point.station.eva;
+							selected = selected === point.station.eva ? null : point.station.eva;
 						}
 					}}
 				>
@@ -81,7 +81,7 @@
 						fill={point.color}
 						stroke="rgba(6,10,18,0.85)"
 						stroke-width="0.5"
-						class="transition-all duration-200"
+						class="transition-all duration-200 group-focus-visible:stroke-white group-focus-visible:stroke-2"
 					/>
 				</g>
 			{/each}
