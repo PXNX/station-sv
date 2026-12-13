@@ -38,8 +38,9 @@ chore(deps): Bump dependencies and pin TypeScript 6.0.3
 
 ## Formatting and linting
 
-Use `bun fmt` to format and `bun lint` to lint; don't call prettier, eslint or other tools directly.
-Both scripts run through `bun --smol` to keep memory use low. If `bun fmt` touches generated files
+Use `bun fmt` to format and `bun lint` to lint. The project has no eslint or prettier setup - Bun's
+built-in formatter and linter replace them. Both scripts run through `bun --smol` to keep memory use
+low. If `bun fmt` touches generated files
 you did not mean to change (for example under `.svelte-kit/`), restore them with `git checkout`.
 
 ## Changelog

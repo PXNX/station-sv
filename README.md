@@ -39,7 +39,8 @@ bun run dev      # start the dev server
 bun run build    # production build
 bun run preview  # preview the production build
 bun run test     # unit tests
-bun run lint     # prettier + eslint
+bun run fmt      # format (Bun's built-in formatter)
+bun run lint     # lint (Bun's built-in linter)
 ```
 
 ## Project structure

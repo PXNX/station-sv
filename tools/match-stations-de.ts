@@ -18,7 +18,7 @@ interface RailwayStation {
 	title: string;
 	lat: number;
 	lon: number;
-	photos: any[];
+	photos: unknown[];
 	shortCode: string;
 }
 
@@ -28,8 +28,8 @@ interface BahnStationsResponse {
 
 interface RailwayStationsResponse {
 	photoBaseUrl: string;
-	licenses: any[];
-	photographers: any[];
+	licenses: unknown[];
+	photographers: unknown[];
 	stations: RailwayStation[];
 }
 

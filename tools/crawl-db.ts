@@ -1,6 +1,8 @@
 // crawler.ts
 export {};
 
+type Availability = Record<string, { fromTime: string; toTime: string } | undefined>;
+
 interface DBStationResponse {
 	result: Array<{
 		number: number;
@@ -43,28 +45,10 @@ interface DBStationResponse {
 			name: string;
 		};
 		DBinformation?: {
-			availability: {
-				monday: { fromTime: string; toTime: string };
-				tuesday: { fromTime: string; toTime: string };
-				wednesday: { fromTime: string; toTime: string };
-				thursday: { fromTime: string; toTime: string };
-				friday: { fromTime: string; toTime: string };
-				saturday: { fromTime: string; toTime: string };
-				sunday: { fromTime: string; toTime: string };
-				holiday: { fromTime: string; toTime: string };
-			};
+			availability: Availability;
 		};
 		localServiceStaff?: {
-			availability: {
-				monday: { fromTime: string; toTime: string };
-				tuesday: { fromTime: string; toTime: string };
-				wednesday: { fromTime: string; toTime: string };
-				thursday: { fromTime: string; toTime: string };
-				friday: { fromTime: string; toTime: string };
-				saturday: { fromTime: string; toTime: string };
-				sunday: { fromTime: string; toTime: string };
-				holiday: { fromTime: string; toTime: string };
-			};
+			availability: Availability;
 		};
 		timeTableOffice?: {
 			email: string;
@@ -141,7 +125,7 @@ class DBStationCrawler {
 		return await response.json();
 	}
 
-	private formatOpeningHours(availability: any): string | undefined {
+	private formatOpeningHours(availability: Availability | undefined): string | undefined {
 		if (!availability) return undefined;
 
 		const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -158,7 +142,7 @@ class DBStationCrawler {
 		return hours.length > 0 ? hours.join(', ') : undefined;
 	}
 
-	private checkIf24h(availability: any): boolean {
+	private checkIf24h(availability: Availability | undefined): boolean {
 		if (!availability) return false;
 
 		const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -240,7 +224,7 @@ class DBStationCrawler {
 		};
 	}
 
-	private sqlEscape(value: any): string {
+	private sqlEscape(value: unknown): string {
 		if (value === null || value === undefined) {
 			return 'NULL';
 		}
