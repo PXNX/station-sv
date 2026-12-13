@@ -1,31 +1,51 @@
 {
 	"/": [
-		"src/routes/+page.server.ts"
+		"src/routes/+page.server.ts",
+		"src/routes/+layout.server.ts",
+		"src/routes/+layout.server.ts"
 	],
 	"/about": [
-		"src/routes/about/+page.server.ts"
+		"src/routes/about/+page.server.ts",
+		"src/routes/+layout.server.ts"
+	],
+	"/api/favorites": [
+		"src/routes/api/favorites/+server.ts"
 	],
 	"/auth/callback/google": [
 		"src/routes/auth/callback/google/+server.ts"
 	],
-	"/auth/login": [],
+	"/auth/login": [
+		"src/routes/+layout.server.ts"
+	],
 	"/auth/login/google": [
 		"src/routes/auth/login/google/+server.ts"
 	],
 	"/(authorized)/auth/logout": [
 		"src/routes/(authorized)/auth/logout/+server.ts"
 	],
+	"/changelog": [
+		"src/routes/+layout.server.ts"
+	],
 	"/favorites": [
-		"src/routes/favorites/+server.ts"
+		"src/routes/+layout.server.ts"
+	],
+	"/offline": [
+		"src/routes/offline/+page.ts",
+		"src/routes/+layout.server.ts"
 	],
 	"/(admin)/pending": [
-		"src/routes/(admin)/pending/+page.server.ts"
+		"src/routes/(admin)/pending/+page.server.ts",
+		"src/routes/+layout.server.ts"
 	],
-	"/privacy-policy": [],
+	"/privacy-policy": [
+		"src/routes/+layout.server.ts"
+	],
 	"/station/[eva]": [
-		"src/routes/station/[eva]/+page.server.ts"
+		"src/routes/station/[eva]/+page.server.ts",
+		"src/routes/+layout.server.ts"
 	],
 	"/(authorized)/station/[eva]/edit": [
-		"src/routes/(authorized)/station/[eva]/edit/+page.server.ts"
+		"src/routes/(authorized)/station/[eva]/edit/+page.server.ts",
+		"src/routes/+layout.server.ts"
 	]
 }

@@ -13,6 +13,10 @@
 	import FluentList24Regular from '~icons/fluent/list-24-regular';
 	import FluentMap24Regular from '~icons/fluent/map-24-regular';
 	import FluentCloudOffline24Regular from '~icons/fluent/cloud-offline-24-regular';
+	import FluentHeart24Regular from '~icons/fluent/heart-24-regular';
+	import FluentHistory24Regular from '~icons/fluent/history-24-regular';
+	import FluentInfo24Regular from '~icons/fluent/info-24-regular';
+	import FluentShield24Regular from '~icons/fluent/shield-24-regular';
 	import FluentEmojiFaceWithRaisedEyebrow from '~icons/fluent-emoji/face-with-raised-eyebrow';
 	import FluentEmojiStation from '~icons/fluent-emoji/station';
 	import type { PageData } from './$types';
@@ -31,6 +35,35 @@
 	}
 
 	let { data }: Props = $props();
+
+	// The shell has no mobile navigation; these are the important destinations,
+	// linked right from the landing page.
+	const quickLinks = [
+		{
+			href: '/favorites' as const,
+			label: 'Favorites',
+			description: 'Saved stations',
+			icon: FluentHeart24Regular
+		},
+		{
+			href: '/changelog' as const,
+			label: 'Changelog',
+			description: 'What is new',
+			icon: FluentHistory24Regular
+		},
+		{
+			href: '/about' as const,
+			label: 'About',
+			description: 'Data sources',
+			icon: FluentInfo24Regular
+		},
+		{
+			href: '/privacy-policy' as const,
+			label: 'Privacy',
+			description: 'What is stored',
+			icon: FluentShield24Regular
+		}
+	];
 
 	const RECENT_KEY = 'station_recent_searches';
 	const FILTER_KEY = 'station_search_filters';
@@ -343,6 +376,21 @@
 </Card>
 
 {#if !hasSearched}
+	<nav class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Explore Station Atlas">
+		{#each quickLinks as link (link.href)}
+			<a
+				href={resolve(link.href)}
+				class="group flex flex-col gap-0.5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-white/25 hover:bg-white/[0.07]"
+			>
+				<link.icon
+					class="text-signal-300 group-hover:text-signal-200 mb-1.5 size-5 transition-colors"
+				/>
+				<span class="text-sm font-semibold text-white">{link.label}</span>
+				<span class="text-xs text-white/45">{link.description}</span>
+			</a>
+		{/each}
+	</nav>
+
 	{#if recentStations.length > 0}
 		<section class="mb-6">
 			<h2 class="eyebrow mb-3">Recently viewed</h2>

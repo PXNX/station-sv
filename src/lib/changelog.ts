@@ -36,7 +36,7 @@ export const changelog: ChangelogEntry[] = [
 			},
 			{
 				kind: 'added',
-				text: 'A sidebar on desktop keeps navigation at hand; phones get a bottom dock instead of a second header row.'
+				text: 'A sidebar on desktop keeps navigation at hand; on phones the important links sit right on the home page.'
 			},
 			{
 				kind: 'changed',

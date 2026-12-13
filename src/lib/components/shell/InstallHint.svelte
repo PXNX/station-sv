@@ -57,7 +57,7 @@
 
 {#if visible && consent.decided}
 	<div
-		class="animate-slide-in border-signal-400/30 bg-ink-800/95 fixed right-4 bottom-20 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border px-4 py-3 shadow-2xl shadow-black/40 backdrop-blur-xl sm:right-6 sm:bottom-6 lg:bottom-6"
+		class="animate-slide-in border-signal-400/30 bg-ink-800/95 fixed right-4 bottom-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border px-4 py-3 shadow-2xl shadow-black/40 backdrop-blur-xl sm:right-6 sm:bottom-6"
 		role="status"
 	>
 		<span

@@ -4,7 +4,6 @@
 	import '../app.css';
 	import AppHeader from '#lib/components/shell/AppHeader.svelte';
 	import AppSidebar from '#lib/components/shell/AppSidebar.svelte';
-	import MobileDock from '#lib/components/shell/MobileDock.svelte';
 	import AppFooter from '#lib/components/shell/AppFooter.svelte';
 	import InstallHint from '#lib/components/shell/InstallHint.svelte';
 	import CookieBanner from '#lib/components/shell/CookieBanner.svelte';
@@ -52,12 +51,11 @@
 			{@render children()}
 		</main>
 
-		<div class="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-6 lg:px-8 lg:pb-2">
+		<div class="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
 			<AppFooter />
 		</div>
 	</div>
 </div>
 
-<MobileDock />
 <InstallHint />
 <CookieBanner />

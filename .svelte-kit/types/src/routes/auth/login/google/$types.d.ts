@@ -1,7 +1,7 @@
 import type * as Kit from '@sveltejs/kit';
+import { MatcherParam } from '@sveltejs/kit/params';
 
 type Expand<T> = T extends infer O ? { [K in keyof O]: O[K] } : never;
-type MatcherParam<M> = M extends (param : string) => param is (infer U extends string) ? U : string;
 type RouteParams = {  };
 type RouteId = '/auth/login/google';
 
