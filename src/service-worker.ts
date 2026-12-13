@@ -1,19 +1,20 @@
 /// <reference types="@sveltejs/kit" />
 import { assets, immutable, prerendered } from '$app/manifest';
 import { version } from '$app/env';
+import { self } from '$app/service-worker';
 
 const CACHE = `cache-${version}`;
 const CACHE_PREFIX = 'cache-';
 const NETWORK_TIMEOUT = 2500;
 
 // Manifest paths are relative to the base path; this app has no base path.
-const toUrl = (path) => (path.startsWith('/') ? path : `/${path}`);
+const toUrl = (path: string) => (path.startsWith('/') ? path : `/${path}`);
 const PRECACHE = [
 	...new Set([...immutable, ...assets, ...prerendered].map(({ path }) => toUrl(path)))
 ];
 
 // Auth and session endpoints must never be served from a cache.
-function isUncacheable(url) {
+function isUncacheable(url: URL): boolean {
 	return url.pathname.startsWith('/auth/') || url.pathname.startsWith('/api/auth');
 }
 
@@ -52,14 +53,14 @@ self.addEventListener('activate', (event) => {
 });
 
 /** Run a fetch with a hard deadline so slow networks fall back instead of hanging. */
-function fetchWithTimeout(request, ms) {
+function fetchWithTimeout(request: Request, ms: number): Promise<Response> {
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), ms);
 	return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
 }
 
 /** Cache writes are best-effort; a full or blocked store must not lose a good response. */
-async function cacheQuietly(cache, request, response) {
+async function cacheQuietly(cache: Cache, request: Request, response: Response): Promise<void> {
 	if (!response.ok) return;
 	try {
 		await cache.put(request, response.clone());
@@ -68,7 +69,16 @@ async function cacheQuietly(cache, request, response) {
 	}
 }
 
-async function networkFirst(request, cache, { timeout = NETWORK_TIMEOUT, cacheable = true } = {}) {
+interface NetworkFirstOptions {
+	timeout?: number;
+	cacheable?: boolean;
+}
+
+async function networkFirst(
+	request: Request,
+	cache: Cache,
+	{ timeout = NETWORK_TIMEOUT, cacheable = true }: NetworkFirstOptions = {}
+): Promise<Response> {
 	try {
 		const response = await fetchWithTimeout(request, timeout);
 		if (!cacheable || isUncacheable(new URL(request.url))) return response;
@@ -81,7 +91,7 @@ async function networkFirst(request, cache, { timeout = NETWORK_TIMEOUT, cacheab
 	}
 }
 
-async function staleWhileRevalidate(request, cache) {
+async function staleWhileRevalidate(request: Request, cache: Cache): Promise<Response | undefined> {
 	const cached = await cache.match(request).catch(() => undefined);
 	const network = fetchWithTimeout(request, NETWORK_TIMEOUT)
 		.then(async (response) => {
@@ -103,7 +113,9 @@ self.addEventListener('fetch', (event) => {
 		// Community photos: show a cached copy immediately, refresh in background.
 		if (event.request.destination === 'image') {
 			event.respondWith(
-				caches.open(CACHE).then((cache) => staleWhileRevalidate(event.request, cache))
+				caches
+					.open(CACHE)
+					.then((cache) => staleWhileRevalidate(event.request, cache)) as Promise<Response>
 			);
 		}
 		return;
@@ -130,7 +142,7 @@ self.addEventListener('fetch', (event) => {
 				}
 			}
 
-			// Hashed build assets and static files are immutable — cache first.
+			// Hashed build assets and static files are immutable - cache first.
 			if (PRECACHE.includes(url.pathname)) {
 				const cached = await cache.match(event.request);
 				if (cached) return cached;
