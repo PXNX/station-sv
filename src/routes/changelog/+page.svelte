@@ -1,18 +1,10 @@
 <!-- src/routes/changelog/+page.svelte -->
 <script lang="ts">
 	import { changelog, CHANGE_KIND_LABELS, type ChangeKind } from '#lib/changelog';
-	import { Badge, Button, Calendar, Card, PageHeader } from '#lib/components/ui';
+	import { Badge, Card, PageHeader } from '#lib/components/ui';
 	import type { Tone } from '#lib/design/tokens';
 	import { formatLongDate } from '#lib/utils/format';
 	import FluentEmojiSparkles from '~icons/fluent-emoji/sparkles';
-	import FluentArrowSync24Regular from '~icons/fluent/arrow-sync-24-regular';
-
-	let selected = $state<string | null>(null);
-
-	const dates = changelog.map((entry) => entry.date);
-	const entries = $derived(
-		selected ? changelog.filter((entry) => entry.date === selected) : changelog
-	);
 
 	const tones: Record<ChangeKind, Tone> = {
 		added: 'success',
@@ -38,7 +30,7 @@
 
 	<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
 		<div class="min-w-0 space-y-5">
-			{#each entries as entry (entry.date)}
+			{#each changelog as entry (entry.date)}
 				<article id={entry.date} class="card border border-white/10 bg-slate-900/60">
 					<div class="card-body gap-4 p-5 sm:p-6">
 						<header class="flex flex-wrap items-start justify-between gap-3">
@@ -70,20 +62,24 @@
 		</div>
 
 		<aside class="space-y-4 lg:sticky lg:top-6 lg:self-start">
-			<Card title="Release calendar">
-				<Calendar bind:value={selected} markers={dates} label="Release calendar" />
-				{#if selected}
-					<Button variant="ghost" size="sm" block class="mt-2" onclick={() => (selected = null)}>
-						<FluentArrowSync24Regular class="size-4" />
-						Show all releases
-					</Button>
-				{/if}
+			<Card title="Releases">
+				<ol class="menu menu-sm w-full gap-0.5 p-0">
+					{#each changelog as entry (entry.date)}
+						<li>
+							<a href="#{entry.date}">
+								<time datetime={entry.date} class="min-w-0 truncate">
+									{formatLongDate(entry.date)}
+								</time>
+								<span class="badge badge-ghost badge-xs ml-auto">{entry.changes.length}</span>
+							</a>
+						</li>
+					{/each}
+				</ol>
 			</Card>
 
 			<Card title="How to read this">
 				<p class="text-xs leading-relaxed text-white/50">
-					Only changes you can notice in the app. Entries are grouped by day, newest first, and the
-					calendar marks every day with a release.
+					Only changes you can notice in the app. Entries are grouped by day, newest first.
 				</p>
 			</Card>
 		</aside>
