@@ -131,7 +131,9 @@ self.addEventListener('fetch', (event) => {
 			if (event.request.mode === 'navigate') {
 				try {
 					const response = await fetchWithTimeout(event.request, NETWORK_TIMEOUT);
-					await cacheQuietly(cache, event.request, response);
+					// Pages stream: hand the response over now and cache the clone in the
+					// background instead of buffering the whole body first.
+					event.waitUntil(cacheQuietly(cache, event.request, response));
 					return response;
 				} catch {
 					return (
