@@ -4,23 +4,9 @@ import type { PageServerLoad } from './$types';
 import { db } from '#lib/server/db';
 import { stations, stationOperations } from '#lib/server/schema';
 import { eq } from 'drizzle-orm';
-import { fetchJsonWithTimeout } from '#lib/server/http';
+import { getStationPhotoData } from '#lib/server/photo-cache';
 import { mockMode } from '#lib/server/mock-mode';
 import { displayCity, normalizeCategory, normalizeCountry } from '#lib/features/stations/normalize';
-import type { StationPhoto } from '#lib/types';
-
-async function fetchStationPhotos(stationIdGer: number) {
-	const data = await fetchJsonWithTimeout<{
-		photoBaseUrl?: string;
-		stations?: { photos?: StationPhoto[] }[];
-	}>(`https://api.railway-stations.org/photoStationById/de/${stationIdGer}`);
-	if (!data) return null;
-
-	return {
-		photoBaseUrl: data.photoBaseUrl || 'https://api.railway-stations.org/photos/',
-		photos: data.stations?.[0]?.photos || []
-	};
-}
 
 function getStationPdfUrl(stationIdGer: number): string {
 	return `https://www.bahnhof.de/downloads/station-plans/${stationIdGer}.pdf`;
@@ -55,7 +41,8 @@ export const load: PageServerLoad = async ({ params }) => {
 			const { mockStationPhotos } = await import('#lib/mocks');
 			photoData = { photoBaseUrl: '/', photos: mockStationPhotos };
 		} else {
-			photoData = await fetchStationPhotos(station.stationIdGER);
+			// Cached: a station opened from search often needs no request at all.
+			photoData = await getStationPhotoData(station.country, station.stationIdGER);
 		}
 		pdfUrl = getStationPdfUrl(station.stationIdGER);
 	}
