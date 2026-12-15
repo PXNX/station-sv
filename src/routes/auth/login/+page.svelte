@@ -56,7 +56,7 @@
 				Continue with Google
 			</Button>
 
-			<p class="text-center text-sm text-white/45">
+			<p class="text-center text-sm text-white/55">
 				By signing in, you agree to our
 				<a
 					href={resolve('/privacy-policy')}

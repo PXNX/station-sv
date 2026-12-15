@@ -71,7 +71,7 @@
 					{category.label}
 				</span>
 			</div>
-			<p class="mt-0.5 truncate text-xs text-white/45">
+			<p class="mt-0.5 truncate text-xs text-white/55">
 				<span class="font-mono">#{station.eva}</span>
 				{#if station.city}<span> · {station.city}</span>{/if}
 				<span> · {station.country.toUpperCase()}</span>
@@ -83,7 +83,7 @@
 					<span
 						class="badge badge-xs inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold {available
 							? 'bg-emerald-400/10 text-emerald-300'
-							: 'bg-white/[0.04] text-white/25'}"
+							: 'bg-white/[0.04] text-white/50'}"
 						title={available ? `${amenity.label}: available` : `${amenity.label}: not reported`}
 					>
 						<amenity.icon class="size-3" />

@@ -81,12 +81,12 @@
 				</div>
 				<div class="min-w-0">
 					<p class="truncate text-sm font-semibold text-white">{user.name ?? 'Signed in'}</p>
-					<p class="text-[11px] text-white/35">Account</p>
+					<p class="text-[11px] text-white/50">Account</p>
 				</div>
 				<form method="POST" action={resolve('/(authorized)/auth/logout')} class="ml-auto">
 					<button
 						type="submit"
-						class="btn btn-ghost btn-xs btn-circle"
+						class="btn btn-ghost btn-sm btn-circle"
 						aria-label="Sign out"
 						title="Sign out"
 					>
@@ -101,15 +101,19 @@
 			</a>
 		{/if}
 
-		<div class="flex items-center justify-between px-2 text-[11px] text-white/35">
-			<a href={resolve('/privacy-policy')} class="transition-colors hover:text-white/70">
+		<div class="flex items-center justify-between px-2 text-[11px] text-white/55">
+			<a
+				href={resolve('/privacy-policy')}
+				aria-current={pathname === '/privacy-policy' ? 'page' : undefined}
+				class="inline-flex min-h-6 items-center transition-colors hover:text-white/70"
+			>
 				Privacy
 			</a>
 			<a
 				href="https://github.com/PXNX/station-sv"
 				target="_blank"
 				rel="noopener noreferrer"
-				class="inline-flex items-center gap-1 transition-colors hover:text-white/70"
+				class="inline-flex min-h-6 items-center gap-1 transition-colors hover:text-white/70"
 			>
 				<FluentBranchFork24Regular class="size-3" />
 				GitHub

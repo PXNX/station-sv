@@ -66,7 +66,7 @@
 		<div
 			class="flex size-full items-center justify-center bg-linear-to-br from-gray-700 to-gray-900"
 		>
-			<div class="flex flex-col items-center gap-3 text-white/40">
+			<div class="flex flex-col items-center gap-3 text-white/55">
 				<IconImageOff class="size-20" />
 				<p class="text-sm">Image unavailable</p>
 			</div>

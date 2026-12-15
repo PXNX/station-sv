@@ -84,7 +84,7 @@ export const ALERT_TONE: Record<Tone, string> = {
 };
 
 export const TEXT_TONE: Record<Tone, string> = {
-	neutral: 'text-white/45',
+	neutral: 'text-white/55',
 	brand: 'text-signal-300',
 	info: 'text-sky-300',
 	success: 'text-emerald-300',
@@ -98,7 +98,7 @@ export const TEXT_TONE: Record<Tone, string> = {
 export const AMENITY_STATE = {
 	yes: { label: 'Available', dot: 'bg-emerald-400', text: 'text-emerald-300' },
 	no: { label: 'Unavailable', dot: 'bg-rose-400', text: 'text-rose-300' },
-	unknown: { label: 'Unknown', dot: 'bg-white/30', text: 'text-white/50' }
+	unknown: { label: 'Unknown', dot: 'bg-white/40', text: 'text-white/55' }
 } as const;
 
 /** Joins class names, dropping empty ones. */

@@ -145,7 +145,8 @@
 	font-weight: 700;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
-	color: rgb(255 255 255 / 0.45);
+	/* 0.55 keeps 11px labels above the 4.5:1 contrast floor. */
+	color: rgb(255 255 255 / 0.55);
 }
 
 /* Entrance animation for a list of cards, staggered by position. */

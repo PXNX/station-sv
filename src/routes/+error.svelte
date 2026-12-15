@@ -108,7 +108,7 @@
 		<div class="mb-5 flex items-center justify-center gap-3">
 			<span class="eyebrow">Station Atlas</span>
 			<span class="h-px w-8 bg-white/15"></span>
-			<span class="font-mono text-xs font-semibold text-white/40">ERROR {status}</span>
+			<span class="font-mono text-xs font-semibold text-white/55">ERROR {status}</span>
 		</div>
 
 		<div class={cx(SURFACE_PANEL, 'p-8 sm:p-10')}>
@@ -125,7 +125,7 @@
 
 			{#if detail && detail !== view.title && detail !== 'Internal Error'}
 				<p
-					class="mx-auto mt-4 max-w-sm truncate font-mono text-[11px] text-white/30"
+					class="mx-auto mt-4 max-w-sm truncate font-mono text-[11px] text-white/50"
 					title={detail}
 				>
 					{detail}
@@ -169,10 +169,20 @@
 			</div>
 		</div>
 
-		<div class="mt-5 flex items-center justify-center gap-4 text-xs text-white/35">
-			<a href={resolve('/favorites')} class="transition-colors hover:text-white/70">Favorites</a>
-			<span class="h-1 w-1 rounded-full bg-white/20"></span>
-			<a href={resolve('/about')} class="transition-colors hover:text-white/70">About</a>
+		<div class="mt-5 flex items-center justify-center gap-4 text-xs text-white/55">
+			<a
+				href={resolve('/favorites')}
+				class="inline-flex min-h-6 items-center transition-colors hover:text-white/80"
+			>
+				Favorites
+			</a>
+			<span class="h-1 w-1 rounded-full bg-white/25"></span>
+			<a
+				href={resolve('/about')}
+				class="inline-flex min-h-6 items-center transition-colors hover:text-white/80"
+			>
+				About
+			</a>
 		</div>
 	</div>
 </div>

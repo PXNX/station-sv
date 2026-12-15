@@ -15,7 +15,7 @@
 
 	const classes = $derived(
 		cx(
-			'group inline-flex items-center gap-2 text-sm font-medium text-white/70 transition-colors hover:text-white',
+			'group inline-flex min-h-6 items-center gap-2 text-sm font-medium text-white/70 transition-colors hover:text-white',
 			className
 		)
 	);

@@ -315,7 +315,7 @@
 </script>
 
 <svelte:head>
-	<title>Station Atlas · Explore</title>
+	<title>Explore · Station Atlas</title>
 	<meta
 		name="description"
 		content="Find train stations with the amenities that matter to you — community-maintained, open data, across Europe."
@@ -422,7 +422,7 @@
 					<button
 						type="button"
 						onclick={clearFilters}
-						class="rounded-full px-3 py-2 text-sm font-medium text-white/45 transition-colors hover:text-white"
+						class="rounded-full px-3 py-2 text-sm font-medium text-white/60 transition-colors hover:text-white"
 					>
 						Clear filters
 					</button>
@@ -431,7 +431,7 @@
 		</fieldset>
 
 		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-			<p class="text-xs text-white/40">2+ characters · filters apply instantly</p>
+			<p class="text-xs text-white/55">2+ characters · filters apply instantly</p>
 			<Button type="submit" loading={searching} disabled={query.trim().length < 2}>
 				Search stations
 				<FluentArrowRight24Regular class="size-4" />
@@ -451,7 +451,7 @@
 					class="text-signal-300 group-hover:text-signal-200 mb-1.5 size-5 transition-colors"
 				/>
 				<span class="text-sm font-semibold text-white">{link.label}</span>
-				<span class="text-xs text-white/45">{link.description}</span>
+				<span class="text-xs text-white/55">{link.description}</span>
 			</a>
 		{/each}
 	</nav>

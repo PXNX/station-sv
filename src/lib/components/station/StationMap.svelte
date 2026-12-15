@@ -25,7 +25,7 @@
 
 {#if points.length === 0}
 	<div
-		class="flex h-80 flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-slate-900/60 text-white/45"
+		class="flex h-80 flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-slate-900/60 text-white/55"
 	>
 		<FluentMap24Regular class="size-10 opacity-60" />
 		<p class="text-sm">No coordinates available for these stations.</p>
@@ -91,7 +91,7 @@
 			{#if active}
 				<div class="min-w-0">
 					<p class="truncate text-sm font-semibold text-white">{active.station.name}</p>
-					<p class="text-xs text-white/45">
+					<p class="text-xs text-white/55">
 						{getCategoryStyles(active.station.category).label} · {active.station.country}
 					</p>
 				</div>
@@ -103,7 +103,7 @@
 					Open station
 				</button>
 			{:else}
-				<p class="text-xs text-white/40">
+				<p class="text-xs text-white/55">
 					{points.length} stations plotted · select a dot for details
 				</p>
 			{/if}

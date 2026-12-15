@@ -96,7 +96,7 @@
 					{#snippet actions()}
 						<a
 							href={resolve('/station/[eva]', { eva: String(station.eva) })}
-							class="text-signal-300 decoration-signal-300/40 hover:text-signal-200 text-xs font-semibold underline underline-offset-2"
+							class="text-signal-300 decoration-signal-300/40 hover:text-signal-200 inline-flex min-h-6 items-center text-xs font-semibold underline underline-offset-2"
 						>
 							View station
 						</a>
@@ -105,7 +105,7 @@
 					<div class="flex flex-wrap items-start justify-between gap-3">
 						<div>
 							<h2 class="text-xl font-bold break-words text-white">{station.name}</h2>
-							<p class="mt-1 text-xs text-white/45">
+							<p class="mt-1 text-xs text-white/55">
 								{#if data.isAdmin}Submitted by {user.name} ·
 								{/if}
 								{formatDateTime(edit.createdAt)}

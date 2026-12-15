@@ -267,7 +267,7 @@
 		<div
 			class="bg-ink-950/90 z-10 flex flex-col gap-3 rounded-2xl border border-white/10 px-4 py-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between lg:sticky lg:bottom-0 lg:col-span-2"
 		>
-			<p class="text-xs text-white/40">
+			<p class="text-xs text-white/55">
 				{hasChanges ? 'You have unsaved changes.' : 'No changes yet.'}
 			</p>
 			<Button

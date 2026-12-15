@@ -169,7 +169,7 @@
 			<div class="flex flex-wrap items-center gap-3">
 				<Badge class="animate-pop {category.badge}">{category.label}</Badge>
 				{#if operations?.ds100}
-					<span class="font-mono text-xs text-white/35">DS100 {operations.ds100}</span>
+					<span class="font-mono text-xs text-white/55">DS100 {operations.ds100}</span>
 				{/if}
 			</div>
 			<h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl xl:text-5xl">
@@ -179,7 +179,7 @@
 				{#if station.city}{station.city},
 				{/if}{station.country.toUpperCase()} · EVA {station.eva}
 			</p>
-			<p class="mt-1 text-xs text-white/35">{category.description}</p>
+			<p class="mt-1 text-xs text-white/55">{category.description}</p>
 
 			{#if unknownFields > 0}
 				<Alert tone="info" class="mt-5">
@@ -274,7 +274,7 @@
 					{/each}
 				</div>
 			{:else}
-				<p class="text-sm text-white/45">No service data available.</p>
+				<p class="text-sm text-white/55">No service data available.</p>
 			{/if}
 
 			{#if operations}
@@ -286,7 +286,7 @@
 						IRIS {operations.isActiveIris ? 'active' : 'inactive'}
 					</Badge>
 				</div>
-				<p class="mt-2 text-xs text-white/30">Operational data from {operations.sourceName}.</p>
+				<p class="mt-2 text-xs text-white/55">Operational data from {operations.sourceName}.</p>
 			{/if}
 		</Card>
 
