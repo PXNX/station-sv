@@ -37,6 +37,14 @@ export const changelog: ChangelogEntry[] = [
 			{
 				kind: 'performance',
 				text: 'Station photos are reused, so repeat searches and station pages open faster.'
+			},
+			{
+				kind: 'changed',
+				text: 'Small labels and secondary text are easier to read, and links and buttons are easier to tap.'
+			},
+			{
+				kind: 'fixed',
+				text: 'Opening the sign-in page while already signed in takes you back to where you were going.'
 			}
 		]
 	},
