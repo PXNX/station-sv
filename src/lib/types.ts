@@ -41,6 +41,12 @@ export interface StationResult {
 	longitude: number | null;
 }
 
+/**
+ * A station summary whose photo may still be on its way: server loads stream
+ * `photo` as a promise so the page renders before the photo host answers.
+ */
+export type StationWithPhoto = StationResult & { photo?: Promise<string | null> };
+
 // Category descriptions live in #lib/features/stations/categories.ts together
 // with the colours, so labels and presentation cannot drift apart.
 export type StationCategory = 1 | 2 | 3 | 4 | 5 | 6 | 7;

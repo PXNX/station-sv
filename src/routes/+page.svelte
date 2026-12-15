@@ -20,7 +20,7 @@
 	import FluentEmojiFaceWithRaisedEyebrow from '~icons/fluent-emoji/face-with-raised-eyebrow';
 	import FluentEmojiStation from '~icons/fluent-emoji/station';
 	import type { PageData } from './$types';
-	import type { StationResult } from '#lib/types';
+	import type { StationResult, StationWithPhoto } from '#lib/types';
 	import StationCard from '#lib/components/station/StationCard.svelte';
 	import type StationMapType from '#lib/components/station/StationMap.svelte';
 	import { AMENITIES } from '#lib/features/stations/amenities';
@@ -138,10 +138,16 @@
 		if (urlQuery && urlQuery !== query && navigating.to === null) query = urlQuery;
 	});
 
+	// A streamed photo promise cannot be stored; the cache keeps the station itself.
+	function withoutPendingPhoto({ photo, ...station }: StationWithPhoto): StationResult {
+		void photo;
+		return station;
+	}
+
 	$effect(() => writeJson(FILTER_KEY, filters));
 	$effect(() => network.start());
 	$effect(() => recentlyViewed.load());
-	$effect(() => rememberStations(data.stations ?? []));
+	$effect(() => rememberStations((data.stations ?? []).map(withoutPendingPhoto)));
 
 	onMount(() => {
 		const savedFilters = readJson<Record<string, boolean>>(FILTER_KEY, {});

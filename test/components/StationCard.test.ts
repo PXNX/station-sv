@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import StationCard from '#lib/components/station/StationCard.svelte';
 import { favorites } from '#lib/features/favorites/state.svelte';
 import { mockStations } from '#lib/mocks';
@@ -52,5 +52,21 @@ describe('StationCard', () => {
 	it('shows the category label', () => {
 		render(StationCard, { props: { station } });
 		expect(screen.getAllByText('Major hub').length).toBeGreaterThan(0);
+	});
+
+	it('renders before a streamed photo arrives, then shows it', async () => {
+		let resolvePhoto!: (url: string | null) => void;
+		const photo = new Promise<string | null>((resolve) => (resolvePhoto = resolve));
+		render(StationCard, { props: { station: { ...station, photoUrl: null, photo } } });
+
+		expect(screen.getByRole('heading', { name: station.name })).toBeInTheDocument();
+
+		resolvePhoto('https://photos.example/new.jpg');
+		await vi.waitFor(() =>
+			expect(screen.getByRole('img', { name: station.name })).toHaveAttribute(
+				'src',
+				'https://photos.example/new.jpg'
+			)
+		);
 	});
 });

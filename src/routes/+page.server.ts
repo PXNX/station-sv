@@ -3,8 +3,8 @@ import type { PageServerLoad } from './$types';
 import { db } from '#lib/server/db';
 import { stations } from '#lib/server/schema';
 import { or, sql, asc, desc } from 'drizzle-orm';
-import type { StationResult } from '#lib/types';
-import { fetchJsonWithTimeout } from '#lib/server/http';
+import type { StationWithPhoto } from '#lib/types';
+import { getStationPhotoData, peekStationPhoto } from '#lib/server/photo-cache';
 import {
 	displayCity,
 	normalizeCategory,
@@ -14,48 +14,6 @@ import {
 import { AMENITY_FILTER_KEYS } from '#lib/features/stations/amenities';
 
 type FilterKey = (typeof AMENITY_FILTER_KEYS)[number];
-
-/** Fetch the newest photo for one station. */
-async function fetchStationPhotoById(country: string, germanId: number) {
-	try {
-		const url = `https://api.railway-stations.org/photoStationById/${country.toLowerCase()}/${germanId}`;
-		const data = await fetchJsonWithTimeout<{
-			photoBaseUrl?: string;
-			stations?: { photos?: { path?: string }[] }[];
-		}>(url);
-		if (!data) return null;
-
-		const station = data.stations?.[0];
-		const latestPhoto = station?.photos?.at(-1);
-		if (!latestPhoto?.path) return null;
-
-		return {
-			photoBaseUrl: data.photoBaseUrl || 'https://api.railway-stations.org/photos',
-			photoPath: latestPhoto.path
-		};
-	} catch (error) {
-		console.error(`Failed to fetch photo for station ${country}/${germanId}:`, error);
-		return null;
-	}
-}
-
-/** Fetch photos for several stations in parallel. */
-async function fetchStationPhotos(stationIds: { country: string; germanId: number }[]) {
-	const results = await Promise.all(
-		stationIds
-			.filter(({ germanId }) => germanId != null)
-			.map(async ({ country, germanId }) => ({
-				key: `${country}-${germanId}`,
-				photo: await fetchStationPhotoById(country, germanId)
-			}))
-	);
-
-	const photoMap = new Map<string, { photoBaseUrl: string; photoPath: string }>();
-	for (const { key, photo } of results) {
-		if (photo) photoMap.set(key, photo);
-	}
-	return photoMap;
-}
 
 /**
  * Fuzzy station search. Amenity filters are applied in the browser so toggling
@@ -143,17 +101,13 @@ type StationRow = {
 	longitude: number | null;
 };
 
-type StationPhoto = { photoBaseUrl: string; photoPath: string };
-
-function mergeStationData(
-	dbStations: StationRow[],
-	photoMap: Map<string, StationPhoto>
-): StationResult[] {
+/**
+ * Attach photos without making the page wait for them: a cached photo is used
+ * right away, an unknown one is streamed as a promise the card fills in later.
+ */
+function mergeStationData(dbStations: StationRow[]): StationWithPhoto[] {
 	return dbStations.map((dbStation) => {
-		const photo = dbStation.stationIdGER
-			? photoMap.get(`${dbStation.country}-${dbStation.stationIdGER}`)
-			: null;
-		return {
+		const station: StationWithPhoto = {
 			eva: dbStation.eva,
 			name: dbStation.name,
 			city: displayCity(dbStation.name, dbStation.city),
@@ -165,20 +119,27 @@ function mergeStationData(
 			toilets_open_at_night: dbStation.toiletsOpenAtNight,
 			is_open_24h: dbStation.isOpen24h,
 			has_wifi: dbStation.hasWifi,
-			photoUrl: photoUrl(photo?.photoBaseUrl, photo?.photoPath),
+			photoUrl: null,
 			latitude: dbStation.latitude,
 			longitude: dbStation.longitude
 		};
-	});
-}
 
-async function enrichStations(dbStations: StationRow[]): Promise<StationResult[]> {
-	const photoMap = await fetchStationPhotos(
-		dbStations
-			.filter((s) => s.stationIdGER != null)
-			.map((s) => ({ country: s.country, germanId: s.stationIdGER! }))
-	);
-	return mergeStationData(dbStations, photoMap);
+		const germanId = dbStation.stationIdGER;
+		if (!germanId) return station;
+
+		const known = peekStationPhoto(dbStation.country, germanId);
+		if (known !== undefined) {
+			const latest = known?.photos.at(-1);
+			return { ...station, photoUrl: photoUrl(known?.photoBaseUrl, latest?.path) };
+		}
+
+		return {
+			...station,
+			photo: getStationPhotoData(dbStation.country, germanId).then((data) =>
+				photoUrl(data?.photoBaseUrl, data?.photos.at(-1)?.path)
+			)
+		};
+	});
 }
 
 export const load: PageServerLoad = async ({ url, locals }) => {
@@ -197,5 +158,5 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const { stations: rows, failed } = await searchStationsInDB(query);
 	if (failed) return { ...base, stations: [], searchFailed: true };
 
-	return { ...base, stations: await enrichStations(rows) };
+	return { ...base, stations: mergeStationData(rows) };
 };

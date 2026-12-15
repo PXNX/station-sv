@@ -10,10 +10,10 @@
 	import PreviewImage from '#lib/components/station/PreviewImage.svelte';
 	import { favorites } from '#lib/features/favorites/state.svelte';
 	import { Spinner } from '#lib/components/ui';
-	import type { StationResult } from '#lib/types';
+	import type { StationWithPhoto } from '#lib/types';
 
 	interface Props {
-		station: StationResult;
+		station: StationWithPhoto;
 	}
 
 	let { station }: Props = $props();
@@ -48,7 +48,18 @@
 
 	<div class="pointer-events-none relative z-[1] flex min-w-0 flex-1 items-center gap-4">
 		<div class="shrink-0" style="view-transition-name: icon-{station.eva}">
-			<PreviewImage src={station.photoUrl} alt={station.name} class="size-14 rounded-xl" />
+			{#if station.photo}
+				<!-- Streamed from the server: the card is already usable while this loads. -->
+				{#await station.photo}
+					<PreviewImage src={null} alt={station.name} class="size-14 rounded-xl" />
+				{:then url}
+					<PreviewImage src={url} alt={station.name} class="size-14 rounded-xl" />
+				{:catch}
+					<PreviewImage src={null} alt={station.name} class="size-14 rounded-xl" />
+				{/await}
+			{:else}
+				<PreviewImage src={station.photoUrl} alt={station.name} class="size-14 rounded-xl" />
+			{/if}
 		</div>
 
 		<div class="min-w-0 flex-1">

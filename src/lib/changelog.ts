@@ -27,6 +27,20 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const changelog: ChangelogEntry[] = [
 	{
+		date: '2026-12-15',
+		title: 'Search without the wait',
+		changes: [
+			{
+				kind: 'performance',
+				text: 'Search results appear right away; station photos fill in as they load.'
+			},
+			{
+				kind: 'performance',
+				text: 'Station photos are reused, so repeat searches and station pages open faster.'
+			}
+		]
+	},
+	{
 		date: '2026-12-12',
 		title: 'More room on desktop and a changelog',
 		changes: [
