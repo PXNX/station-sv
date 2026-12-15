@@ -9,6 +9,12 @@ import { sessions, users } from './schema';
 
 export const google = new Google(GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI);
 
+/** Post-login redirects may only point inside this site (no open redirect). */
+export function safeRedirectPath(value: string | null | undefined, fallback = '/'): string {
+	if (!value) return fallback;
+	return value.startsWith('/') && !value.startsWith('//') ? value : fallback;
+}
+
 export function generateSessionToken(): string {
 	const bytes = new Uint8Array(20);
 	crypto.getRandomValues(bytes);

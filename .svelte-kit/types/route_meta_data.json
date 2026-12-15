@@ -15,6 +15,7 @@
 		"src/routes/auth/callback/google/+server.ts"
 	],
 	"/auth/login": [
+		"src/routes/auth/login/+page.server.ts",
 		"src/routes/+layout.server.ts"
 	],
 	"/auth/login/google": [
