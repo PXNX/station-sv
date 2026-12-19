@@ -66,6 +66,22 @@ describe('rememberStations', () => {
 		});
 		expect(() => rememberStations([station(1)])).not.toThrow();
 	});
+
+	it('persists writes after the debounce and flushes on pagehide', () => {
+		vi.useFakeTimers();
+		rememberStations([station(1)]);
+		expect(localStorage.getItem('station_cache_v1')).toBeNull();
+
+		vi.advanceTimersByTime(250);
+		const written = JSON.parse(localStorage.getItem('station_cache_v1') ?? '{}');
+		expect(written[1].station.eva).toBe(1);
+
+		rememberStations([station(2)]);
+		expect(JSON.parse(localStorage.getItem('station_cache_v1') ?? '{}')[2]).toBeUndefined();
+
+		window.dispatchEvent(new Event('pagehide'));
+		expect(JSON.parse(localStorage.getItem('station_cache_v1') ?? '{}')[2].station.eva).toBe(2);
+	});
 });
 
 describe('reading the cache', () => {

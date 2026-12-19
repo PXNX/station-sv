@@ -18,7 +18,9 @@ export default defineConfig({
 			{ find: /^\$app\/state$/, replacement: path('./test/mocks/app-state.ts') },
 			{ find: /^\$app\/paths$/, replacement: path('./test/mocks/app-paths.ts') },
 			{ find: /^\$app\/navigation$/, replacement: path('./test/mocks/app-navigation.ts') },
-			{ find: /^\$app\/forms$/, replacement: path('./test/mocks/app-forms.ts') }
+			{ find: /^\$app\/forms$/, replacement: path('./test/mocks/app-forms.ts') },
+			{ find: /^\$app\/manifest$/, replacement: path('./test/mocks/app-manifest.ts') },
+			{ find: /^\$app\/service-worker$/, replacement: path('./test/mocks/app-service-worker.ts') }
 		]
 	},
 	test: {
@@ -26,6 +28,7 @@ export default defineConfig({
 		setupFiles: ['./test/setup.ts'],
 		include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
 		restoreMocks: true,
-		clearMocks: true
+		clearMocks: true,
+		unstubGlobals: true
 	}
 });

@@ -36,13 +36,11 @@ const rows = [
 	}
 ];
 
+const { selectMock } = vi.hoisted(() => ({ selectMock: vi.fn() }));
+
 vi.mock('#lib/server/db', () => ({
 	db: {
-		select: () => ({
-			from: () => ({
-				where: () => Promise.resolve(rows)
-			})
-		})
+		select: selectMock
 	}
 }));
 
@@ -58,6 +56,11 @@ const jsonResponse = (body: unknown) =>
 
 beforeEach(() => {
 	clearPhotoCache();
+	selectMock.mockImplementation(() => ({
+		from: () => ({
+			where: () => Promise.resolve(rows)
+		})
+	}));
 });
 
 describe('GET /api/favorites', () => {
@@ -90,6 +93,50 @@ describe('GET /api/favorites', () => {
 
 		const response = await GET(event('http://localhost/api/favorites?evas=1'));
 		expect(response.headers.get('cache-control')).toContain('max-age');
+
+		vi.unstubAllGlobals();
+	});
+
+	it('skips the database when evas is missing or contains no numbers', async () => {
+		selectMock.mockClear();
+
+		const missing = await GET(event('http://localhost/api/favorites'));
+		const invalid = await GET(event('http://localhost/api/favorites?evas=abc,def'));
+
+		expect(await missing.json()).toEqual({ stations: [] });
+		expect(await invalid.json()).toEqual({ stations: [] });
+		expect(selectMock).not.toHaveBeenCalled();
+	});
+
+	it('maps rows to the client shape and only looks up photos for stations with a German id', async () => {
+		const fetchMock = vi.fn(async () =>
+			jsonResponse({
+				photoBaseUrl: 'https://photos.example',
+				stations: [{ photos: [{ path: 'a.jpg' }, { path: 'b.jpg' }] }]
+			})
+		);
+		vi.stubGlobal('fetch', fetchMock);
+		selectMock.mockImplementationOnce(() => ({
+			from: () => ({
+				where: () =>
+					Promise.resolve([
+						{ ...rows[0], city: 'One', country: 'de', category: 99 },
+						{ ...rows[1], stationIdGER: null }
+					])
+			})
+		}));
+
+		const response = await GET(event('http://localhost/api/favorites?evas=1,2'));
+		const body = await response.json();
+
+		expect(body.stations[0]).toMatchObject({
+			city: null,
+			country: 'DE',
+			category: 7,
+			photoUrl: 'https://photos.example/b.jpg'
+		});
+		expect(body.stations[1]).toMatchObject({ photoUrl: null });
+		expect(fetchMock).toHaveBeenCalledTimes(1);
 
 		vi.unstubAllGlobals();
 	});

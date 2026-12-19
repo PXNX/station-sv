@@ -55,6 +55,9 @@ await client.exec(`
 
 export const db = drizzle(client, { schema });
 
+/** The raw PGlite client, for transaction control in tests (see test/helpers/db.ts). */
+export const pgClient = client;
+
 function sessionId(token: string) {
 	return encodeHexLowerCase(sha256(new TextEncoder().encode(token)));
 }

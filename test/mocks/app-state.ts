@@ -27,3 +27,16 @@ export const updated = {
 export function setPageUrl(url: string) {
 	page.url = new URL(url, 'http://localhost');
 }
+
+/** Restore the default state; called from test/setup.ts between tests. */
+export function resetAppState() {
+	page.url = new URL('http://localhost/');
+	page.status = 200;
+	page.error = null;
+	navigating.from = null;
+	navigating.to = null;
+	navigating.type = null;
+	navigating.willUnload = null;
+	navigating.delta = null;
+	navigating.complete = null;
+}
