@@ -7,6 +7,7 @@
 	import FluentSignOut24Regular from '~icons/fluent/sign-out-24-regular';
 	import FluentStar24Regular from '~icons/fluent/star-24-regular';
 	import FluentBranchFork24Regular from '~icons/fluent/branch-fork-24-regular';
+	import FluentDataBar24Regular from '~icons/fluent/data-bar-vertical-24-regular';
 	import { favorites } from '#lib/features/favorites/state.svelte';
 	import { isActivePath, primaryLinks } from '#lib/features/navigation/links';
 
@@ -66,6 +67,17 @@
 				>
 					<FluentStar24Regular class="size-4" />
 					Pending edits
+				</a>
+			</li>
+			{@const insightsActive = isActivePath(pathname, '/insights')}
+			<li>
+				<a
+					href={resolve('/(admin)/insights')}
+					aria-current={insightsActive ? 'page' : undefined}
+					class={insightsActive ? 'menu-active' : ''}
+				>
+					<FluentDataBar24Regular class="size-4" />
+					Insights
 				</a>
 			</li>
 		{/if}
