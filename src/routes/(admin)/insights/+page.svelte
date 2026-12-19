@@ -142,24 +142,26 @@
 					<Badge tone="neutral">Cat {row.category}: {formatNumber(row.stations)}</Badge>
 				{/each}
 			</div>
-			<table class="w-full text-sm">
-				<thead>
-					<tr class="text-left text-xs text-white/45">
-						<th class="pb-2 font-medium">City</th>
-						<th class="pb-2 text-right font-medium">Stations</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each data.cities as city (city.city)}
-						<tr class="border-t border-white/8">
-							<td class="py-1.5 text-white/80">{city.city}</td>
-							<td class="py-1.5 text-right font-mono text-white/60"
-								>{formatNumber(city.stations)}</td
-							>
+			<div class="overflow-x-auto">
+				<table class="w-full text-sm">
+					<thead>
+						<tr class="text-left text-xs text-white/55">
+							<th class="pb-2 font-medium">City</th>
+							<th class="pb-2 text-right font-medium">Stations</th>
 						</tr>
-					{/each}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						{#each data.cities as city (city.city)}
+							<tr class="border-t border-white/8">
+								<td class="py-1.5 text-white/80">{city.city}</td>
+								<td class="py-1.5 text-right font-mono text-white/60"
+									>{formatNumber(city.stations)}</td
+								>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
 		</Card>
 	</div>
 </section>
@@ -225,82 +227,88 @@
 				</div>
 			</dl>
 			{#if data.throughput.length > 0}
-				<table class="w-full text-sm">
-					<thead>
-						<tr class="text-left text-xs text-white/45">
-							<th class="pb-2 font-medium">Week</th>
-							<th class="pb-2 text-right font-medium">Approved</th>
-							<th class="pb-2 text-right font-medium">Rejected</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each data.throughput.slice(-8) as week (week.week)}
-							<tr class="border-t border-white/8">
-								<td class="py-1.5 text-white/80">{week.week}</td>
-								<td class="py-1.5 text-right font-mono text-white/60">{week.approved}</td>
-								<td class="py-1.5 text-right font-mono text-white/60">{week.rejected}</td>
+				<div class="overflow-x-auto">
+					<table class="w-full text-sm">
+						<thead>
+							<tr class="text-left text-xs text-white/55">
+								<th class="pb-2 font-medium">Week</th>
+								<th class="pb-2 text-right font-medium">Approved</th>
+								<th class="pb-2 text-right font-medium">Rejected</th>
 							</tr>
-						{/each}
-					</tbody>
-				</table>
+						</thead>
+						<tbody>
+							{#each data.throughput.slice(-8) as week (week.week)}
+								<tr class="border-t border-white/8">
+									<td class="py-1.5 text-white/80">{week.week}</td>
+									<td class="py-1.5 text-right font-mono text-white/60">{week.approved}</td>
+									<td class="py-1.5 text-right font-mono text-white/60">{week.rejected}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
 			{:else}
 				<p class="text-sm text-white/55">No edits reviewed yet.</p>
 			{/if}
 		</Card>
 
 		<Card title="Edits by status">
-			<table class="w-full text-sm">
-				<thead>
-					<tr class="text-left text-xs text-white/45">
-						<th class="pb-2 font-medium">Status</th>
-						<th class="pb-2 text-right font-medium">Edits</th>
-						<th class="pb-2 text-right font-medium">Oldest</th>
-						<th class="pb-2 text-right font-medium">Newest</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each data.statuses as row (row.status)}
-						<tr class="border-t border-white/8">
-							<td class="py-1.5 text-white/80">{row.status}</td>
-							<td class="py-1.5 text-right font-mono text-white/60">{formatNumber(row.edits)}</td>
-							<td class="py-1.5 text-right font-mono text-xs text-white/45"
-								>{formatDay(row.oldest)}</td
-							>
-							<td class="py-1.5 text-right font-mono text-xs text-white/45"
-								>{formatDay(row.newest)}</td
-							>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</Card>
-
-		<Card title="Top contributors">
-			{#if data.contributors.length > 0}
+			<div class="overflow-x-auto">
 				<table class="w-full text-sm">
 					<thead>
-						<tr class="text-left text-xs text-white/45">
-							<th class="pb-2 font-medium">Name</th>
-							<th class="pb-2 text-right font-medium">Pending</th>
-							<th class="pb-2 text-right font-medium">Approved</th>
-							<th class="pb-2 text-right font-medium">Rejected</th>
-							<th class="pb-2 text-right font-medium">Last</th>
+						<tr class="text-left text-xs text-white/55">
+							<th class="pb-2 font-medium">Status</th>
+							<th class="pb-2 text-right font-medium">Edits</th>
+							<th class="pb-2 text-right font-medium">Oldest</th>
+							<th class="pb-2 text-right font-medium">Newest</th>
 						</tr>
 					</thead>
 					<tbody>
-						{#each data.contributors as person (person.id)}
+						{#each data.statuses as row (row.status)}
 							<tr class="border-t border-white/8">
-								<td class="py-1.5 text-white/80">{person.name ?? 'Unnamed'}</td>
-								<td class="py-1.5 text-right font-mono text-white/60">{person.pending}</td>
-								<td class="py-1.5 text-right font-mono text-white/60">{person.approved}</td>
-								<td class="py-1.5 text-right font-mono text-white/60">{person.rejected}</td>
-								<td class="py-1.5 text-right font-mono text-xs text-white/45"
-									>{formatDay(person.last_submitted)}</td
+								<td class="py-1.5 text-white/80">{row.status}</td>
+								<td class="py-1.5 text-right font-mono text-white/60">{formatNumber(row.edits)}</td>
+								<td class="py-1.5 text-right font-mono text-xs text-white/55"
+									>{formatDay(row.oldest)}</td
+								>
+								<td class="py-1.5 text-right font-mono text-xs text-white/55"
+									>{formatDay(row.newest)}</td
 								>
 							</tr>
 						{/each}
 					</tbody>
 				</table>
+			</div>
+		</Card>
+
+		<Card title="Top contributors">
+			{#if data.contributors.length > 0}
+				<div class="overflow-x-auto">
+					<table class="w-full text-sm">
+						<thead>
+							<tr class="text-left text-xs text-white/55">
+								<th class="pb-2 font-medium">Name</th>
+								<th class="pb-2 text-right font-medium">Pending</th>
+								<th class="pb-2 text-right font-medium">Approved</th>
+								<th class="pb-2 text-right font-medium">Rejected</th>
+								<th class="pb-2 text-right font-medium">Last</th>
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.contributors as person (person.id)}
+								<tr class="border-t border-white/8">
+									<td class="py-1.5 text-white/80">{person.name ?? 'Unnamed'}</td>
+									<td class="py-1.5 text-right font-mono text-white/60">{person.pending}</td>
+									<td class="py-1.5 text-right font-mono text-white/60">{person.approved}</td>
+									<td class="py-1.5 text-right font-mono text-white/60">{person.rejected}</td>
+									<td class="py-1.5 text-right font-mono text-xs text-white/55"
+										>{formatDay(person.last_submitted)}</td
+									>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
 			{:else}
 				<p class="text-sm text-white/55">No contributions yet.</p>
 			{/if}
@@ -338,22 +346,24 @@
 
 		<Card title="New users per week">
 			{#if data.growth.length > 0}
-				<table class="w-full text-sm">
-					<thead>
-						<tr class="text-left text-xs text-white/45">
-							<th class="pb-2 font-medium">Week</th>
-							<th class="pb-2 text-right font-medium">New users</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each data.growth.slice(-8) as week (week.week)}
-							<tr class="border-t border-white/8">
-								<td class="py-1.5 text-white/80">{week.week}</td>
-								<td class="py-1.5 text-right font-mono text-white/60">{week.new_users}</td>
+				<div class="overflow-x-auto">
+					<table class="w-full text-sm">
+						<thead>
+							<tr class="text-left text-xs text-white/55">
+								<th class="pb-2 font-medium">Week</th>
+								<th class="pb-2 text-right font-medium">New users</th>
 							</tr>
-						{/each}
-					</tbody>
-				</table>
+						</thead>
+						<tbody>
+							{#each data.growth.slice(-8) as week (week.week)}
+								<tr class="border-t border-white/8">
+									<td class="py-1.5 text-white/80">{week.week}</td>
+									<td class="py-1.5 text-right font-mono text-white/60">{week.new_users}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
 			{:else}
 				<p class="text-sm text-white/55">No users yet.</p>
 			{/if}
