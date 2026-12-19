@@ -32,15 +32,44 @@ export async function createSession(token: string, userId: string) {
 	return session;
 }
 
+type SessionResult = {
+	session: typeof sessions.$inferSelect;
+	user: typeof users.$inferSelect;
+} | null;
+
+/**
+ * Checking the cookie on every request would otherwise mean one database
+ * roundtrip per request. A 30 second memo keeps that to one per window: user
+ * data changes rarely, and any change converges within the TTL.
+ */
+const SESSION_CACHE_TTL_MS = 30 * 1000;
+const MAX_CACHED_SESSIONS = 500;
+const sessionCache = new Map<string, { result: SessionResult; expiresAt: number }>();
+
+function cacheSession(sessionId: string, result: SessionResult) {
+	if (sessionCache.size >= MAX_CACHED_SESSIONS) {
+		const oldest = sessionCache.keys().next().value;
+		if (oldest !== undefined) sessionCache.delete(oldest);
+	}
+	sessionCache.set(sessionId, { result, expiresAt: Date.now() + SESSION_CACHE_TTL_MS });
+}
+
 export async function validateSessionToken(token: string) {
 	const sessionId = encodeHexLowerCase(sha256(new TextEncoder().encode(token)));
+
+	const cached = sessionCache.get(sessionId);
+	if (cached && cached.expiresAt > Date.now()) return cached.result;
+
 	const result = await db
 		.select({ user: users, session: sessions })
 		.from(sessions)
 		.innerJoin(users, eq(sessions.userId, users.id))
 		.where(eq(sessions.id, sessionId));
 
-	if (result.length === 0) return null;
+	if (result.length === 0) {
+		cacheSession(sessionId, null);
+		return null;
+	}
 
 	const { user, session } = result[0];
 
@@ -49,9 +78,17 @@ export async function validateSessionToken(token: string) {
 		return null;
 	}
 
-	return { session, user };
+	const validated = { session, user };
+	cacheSession(sessionId, validated);
+	return validated;
 }
 
 export async function invalidateSession(sessionId: string) {
+	sessionCache.delete(sessionId);
 	await db.delete(sessions).where(eq(sessions.id, sessionId));
+}
+
+/** Drop memoized sessions; used by tests so cases cannot see each other's entries. */
+export function clearSessionCache() {
+	sessionCache.clear();
 }

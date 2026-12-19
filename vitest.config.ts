@@ -14,6 +14,7 @@ export default defineConfig({
 			{ find: /^#lib$/, replacement: path('./src/lib') },
 			{ find: /^#lib\//, replacement: path('./src/lib') + '/' },
 			{ find: /^\$app\/env$/, replacement: path('./test/mocks/app-env.ts') },
+			{ find: /^\$app\/env\/private$/, replacement: path('./test/mocks/app-env-private.ts') },
 			{ find: /^\$app\/state$/, replacement: path('./test/mocks/app-state.ts') },
 			{ find: /^\$app\/paths$/, replacement: path('./test/mocks/app-paths.ts') },
 			{ find: /^\$app\/navigation$/, replacement: path('./test/mocks/app-navigation.ts') },
