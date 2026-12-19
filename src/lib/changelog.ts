@@ -27,6 +27,28 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const changelog: ChangelogEntry[] = [
 	{
+		date: '2026-12-19',
+		title: 'Faster pages and a clearer queue',
+		changes: [
+			{
+				kind: 'performance',
+				text: 'Station pages open immediately; photos and details fill in as they arrive.'
+			},
+			{
+				kind: 'performance',
+				text: 'Repeat visits reuse cached photos and sessions, so pages feel quicker.'
+			},
+			{
+				kind: 'added',
+				text: 'Admins get an insights page with data-quality, queue and contributor numbers.'
+			},
+			{
+				kind: 'fixed',
+				text: 'The search box on a results page no longer resets while you type.'
+			}
+		]
+	},
+	{
 		date: '2026-12-15',
 		title: 'Search without the wait',
 		changes: [
