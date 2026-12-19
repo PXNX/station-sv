@@ -19,24 +19,29 @@ type FilterKey = (typeof AMENITY_FILTER_KEYS)[number];
  * Fuzzy station search. Amenity filters are applied in the browser so toggling
  * one is instant and doesn't refetch photos; this query only narrows by name/city.
  */
+/** The columns a search result needs; the fallback query returns the same shape. */
+const stationColumns = {
+	eva: stations.eva,
+	stationIdGER: stations.stationIdGER,
+	name: stations.name,
+	city: stations.city,
+	country: stations.country,
+	category: stations.category,
+	hasWarmSleep: stations.hasWarmSleep,
+	hasOutlets: stations.hasOutlets,
+	hasToilets: stations.hasToilets,
+	toiletsOpenAtNight: stations.toiletsOpenAtNight,
+	isOpen24h: stations.isOpen24h,
+	hasWifi: stations.hasWifi,
+	latitude: stations.latitude,
+	longitude: stations.longitude
+};
+
 async function searchStationsInDB(query: string) {
 	try {
 		const rows = await db
 			.select({
-				eva: stations.eva,
-				stationIdGER: stations.stationIdGER,
-				name: stations.name,
-				city: stations.city,
-				country: stations.country,
-				category: stations.category,
-				hasWarmSleep: stations.hasWarmSleep,
-				hasOutlets: stations.hasOutlets,
-				hasToilets: stations.hasToilets,
-				toiletsOpenAtNight: stations.toiletsOpenAtNight,
-				isOpen24h: stations.isOpen24h,
-				hasWifi: stations.hasWifi,
-				latitude: stations.latitude,
-				longitude: stations.longitude,
+				...stationColumns,
 				similarityScore: sql<number>`
 					GREATEST(
 						similarity(${stations.name}, ${query}) * 2.0,
@@ -66,17 +71,22 @@ async function searchStationsInDB(query: string) {
 		return { stations: rows, failed: false };
 	} catch (error) {
 		console.error('Database query error:', error);
+		// Only retry when the trigram functions are missing (pg_trgm not
+		// installed). A connection or timeout error would just fail again after
+		// a second full wait.
+		const code = (error as { code?: string } | null)?.code;
+		if (code !== '42883') return { stations: [], failed: true };
 		try {
 			const like = `%${query.toLowerCase()}%`;
 			const rows = await db
-				.select()
+				.select({ ...stationColumns, similarityScore: sql<number>`0` })
 				.from(stations)
 				.where(
 					or(sql`LOWER(${stations.name}) LIKE ${like}`, sql`LOWER(${stations.city}) LIKE ${like}`)
 				)
 				.orderBy(asc(stations.category))
 				.limit(40);
-			return { stations: rows.map((r) => ({ ...r, similarityScore: 0 })), failed: false };
+			return { stations: rows, failed: false };
 		} catch (fallbackError) {
 			console.error('Fallback query error:', fallbackError);
 			return { stations: [], failed: true };
@@ -142,7 +152,7 @@ function mergeStationData(dbStations: StationRow[]): StationWithPhoto[] {
 	});
 }
 
-export const load: PageServerLoad = async ({ url, locals }) => {
+export const load: PageServerLoad = async ({ url }) => {
 	const query = url.searchParams.get('name')?.trim() ?? '';
 	// Accept both `true` (legacy links) and `on` (native checkbox submits).
 	const filters = Object.fromEntries(
@@ -152,7 +162,9 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		])
 	) as Record<FilterKey, boolean>;
 
-	const base = { query, filters, user: locals.user, session: locals.session, searchFailed: false };
+	// `user` and `session` come from the layout already; duplicating them here
+	// only bloated every search response.
+	const base = { query, filters, searchFailed: false };
 	if (query.length < 2) return { ...base, stations: [] };
 
 	const { stations: rows, failed } = await searchStationsInDB(query);
