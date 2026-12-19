@@ -1,24 +1,15 @@
-// src/routes/favorites/+server.ts
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { db } from '#lib/server/db';
 import { stations } from '#lib/server/schema';
 import { inArray } from 'drizzle-orm';
-import { fetchJsonWithTimeout } from '#lib/server/http';
+import { getStationPhotoData } from '#lib/server/photo-cache';
 import {
 	displayCity,
 	normalizeCategory,
 	normalizeCountry,
-	photoUrl as buildPhotoUrl
+	photoUrl
 } from '#lib/features/stations/normalize';
-
-async function fetchStationPhoto(stationIdGer: number) {
-	const data = await fetchJsonWithTimeout<{
-		photoBaseUrl?: string;
-		stations?: { photos?: { path?: string }[] }[];
-	}>(`https://api.railway-stations.org/photoStationById/de/${stationIdGer}`);
-	return buildPhotoUrl(data?.photoBaseUrl, data?.stations?.[0]?.photos?.[0]?.path);
-}
 
 export const GET: RequestHandler = async ({ url }) => {
 	// Get favorite EVA numbers from URL params
@@ -37,15 +28,35 @@ export const GET: RequestHandler = async ({ url }) => {
 		return json({ stations: [] });
 	}
 
-	// Fetch stations from database
-	const dbStations = await db.select().from(stations).where(inArray(stations.eva, evaNumbers));
+	// Only the columns the response actually carries.
+	const dbStations = await db
+		.select({
+			eva: stations.eva,
+			stationIdGER: stations.stationIdGER,
+			name: stations.name,
+			city: stations.city,
+			country: stations.country,
+			category: stations.category,
+			hasWarmSleep: stations.hasWarmSleep,
+			hasOutlets: stations.hasOutlets,
+			hasToilets: stations.hasToilets,
+			toiletsOpenAtNight: stations.toiletsOpenAtNight,
+			isOpen24h: stations.isOpen24h,
+			hasWifi: stations.hasWifi,
+			latitude: stations.latitude,
+			longitude: stations.longitude
+		})
+		.from(stations)
+		.where(inArray(stations.eva, evaNumbers));
 
-	// Fetch photos for each station
+	// Photos come from the shared bounded cache, so favorites, search and the
+	// station page never ask the photo host for the same station twice.
 	const stationsWithPhotos = await Promise.all(
 		dbStations.map(async (station) => {
-			let photoUrl = null;
+			let stationPhotoUrl = null;
 			if (station.stationIdGER) {
-				photoUrl = await fetchStationPhoto(station.stationIdGER);
+				const photoData = await getStationPhotoData(station.country, station.stationIdGER);
+				stationPhotoUrl = photoUrl(photoData?.photoBaseUrl, photoData?.photos.at(-1)?.path);
 			}
 
 			return {
@@ -60,12 +71,21 @@ export const GET: RequestHandler = async ({ url }) => {
 				toilets_open_at_night: station.toiletsOpenAtNight,
 				is_open_24h: station.isOpen24h,
 				has_wifi: station.hasWifi,
-				photoUrl,
+				photoUrl: stationPhotoUrl,
 				latitude: station.latitude,
 				longitude: station.longitude
 			};
 		})
 	);
 
-	return json({ stations: stationsWithPhotos });
+	// The payload depends only on `evas`, so repeat visits can be served from
+	// the browser or CDN cache.
+	return json(
+		{ stations: stationsWithPhotos },
+		{
+			headers: {
+				'cache-control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'
+			}
+		}
+	);
 };
