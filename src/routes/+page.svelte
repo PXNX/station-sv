@@ -132,9 +132,13 @@
 	const effectiveQuery = $derived((localQuery ?? data.query ?? '').trim());
 	const offlineMode = $derived(!network.online && localQuery !== null);
 
-	// Keep the input in sync with the URL (back/forward), but not while typing.
+	// Keep the input in sync with the URL (back/forward), but not while typing:
+	// only react when the URL query itself changes, not when the input does.
+	let lastUrlQuery = untrack(() => data.query ?? '');
 	$effect(() => {
-		const urlQuery = data.query;
+		const urlQuery = data.query ?? '';
+		if (urlQuery === lastUrlQuery) return;
+		lastUrlQuery = urlQuery;
 		if (urlQuery && urlQuery !== query && navigating.to === null) query = urlQuery;
 	});
 
