@@ -8,6 +8,7 @@ import { sha256 } from '@oslojs/crypto/sha2';
 import { encodeHexLowerCase } from '@oslojs/encoding';
 import migration0000 from '../../../drizzle/0000_empty_puppet_master.sql?raw';
 import migration0001 from '../../../drizzle/0001_station_operations.sql?raw';
+import migration0002 from '../../../drizzle/0002_admin_queue_indexes.sql?raw';
 import {
 	mockOperations,
 	mockPendingEdits,
@@ -20,6 +21,7 @@ import * as schema from './schema';
 const client = new PGlite();
 await client.exec(migration0000);
 await client.exec(migration0001);
+await client.exec(migration0002);
 
 // The checked-in migrations predate the category columns in schema.ts.
 await client.exec(`

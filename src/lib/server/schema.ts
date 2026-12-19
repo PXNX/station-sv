@@ -160,37 +160,50 @@ export const users = pgTable('users', {
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
-export const sessions = pgTable('sessions', {
-	id: text('id').primaryKey(),
-	userId: text('user_id')
-		.notNull()
-		.references(() => users.id, { onDelete: 'cascade' }),
-	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull()
-});
+export const sessions = pgTable(
+	'sessions',
+	{
+		id: text('id').primaryKey(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull()
+	},
+	(table) => [index('sessions_user_id_idx').on(table.userId)]
+);
 
-export const pendingEdits = pgTable('pending_edits', {
-	id: serial('id').primaryKey(),
-	stationEva: integer('station_eva')
-		.notNull()
-		.references(() => stations.eva, { onDelete: 'cascade' }),
-	userId: text('user_id')
-		.notNull()
-		.references(() => users.id, { onDelete: 'cascade' }),
-	hasWarmSleep: boolean('has_warm_sleep'),
-	sleepNotes: text('sleep_notes'),
-	hasOutlets: boolean('has_outlets'),
-	outletNotes: text('outlet_notes'),
-	hasToilets: boolean('has_toilets'),
-	toiletNotes: text('toilet_notes'),
-	toiletsOpenAtNight: boolean('toilets_open_at_night'),
-	isOpen24h: boolean('is_open_24h'),
-	openingHours: text('opening_hours'),
-	hasWifi: boolean('has_wifi'),
-	wifiHasLimit: boolean('wifi_has_limit'),
-	wifiNotes: text('wifi_notes'),
-	additionalInfo: text('additional_info'),
-	status: text('status').notNull().default('pending'), // 'pending', 'approved', 'rejected'
-	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-	reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
-	reviewedBy: text('reviewed_by').references(() => users.id)
-});
+export const pendingEdits = pgTable(
+	'pending_edits',
+	{
+		id: serial('id').primaryKey(),
+		stationEva: integer('station_eva')
+			.notNull()
+			.references(() => stations.eva, { onDelete: 'cascade' }),
+		userId: text('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		hasWarmSleep: boolean('has_warm_sleep'),
+		sleepNotes: text('sleep_notes'),
+		hasOutlets: boolean('has_outlets'),
+		outletNotes: text('outlet_notes'),
+		hasToilets: boolean('has_toilets'),
+		toiletNotes: text('toilet_notes'),
+		toiletsOpenAtNight: boolean('toilets_open_at_night'),
+		isOpen24h: boolean('is_open_24h'),
+		openingHours: text('opening_hours'),
+		hasWifi: boolean('has_wifi'),
+		wifiHasLimit: boolean('wifi_has_limit'),
+		wifiNotes: text('wifi_notes'),
+		additionalInfo: text('additional_info'),
+		status: text('status').notNull().default('pending'), // 'pending', 'approved', 'rejected'
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+		reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+		reviewedBy: text('reviewed_by').references(() => users.id)
+	},
+	(table) => [
+		index('pending_edits_status_created_idx').on(table.status, table.createdAt),
+		index('pending_edits_user_id_idx').on(table.userId),
+		index('pending_edits_station_eva_idx').on(table.stationEva),
+		index('pending_edits_reviewed_idx').on(table.reviewedAt)
+	]
+);
