@@ -25,7 +25,7 @@
 	import { formatDate } from '#lib/utils/format';
 	import { rememberStations } from '#lib/features/stations/station-cache';
 	import { recentlyViewed } from '#lib/features/stations/recent.svelte';
-	import type { StationResult } from '#lib/types';
+	import type { StationPhoto, StationResult } from '#lib/types';
 	import type { PageData } from './$types';
 
 	interface Props {
@@ -34,10 +34,28 @@
 
 	let { data }: Props = $props();
 	const station = $derived(data.station);
-	const photos = $derived(data.photos);
-	const photoBaseUrl = $derived(data.photoBaseUrl);
 	const pdfUrl = $derived(data.pdfUrl);
 	const operations = $derived(data.operations);
+
+	// The photo lookup is streamed, not awaited by the load: the page shows
+	// immediately and the photo box fills in when the promise settles.
+	let photos = $state<StationPhoto[]>([]);
+	let photoBaseUrl = $state('https://api.railway-stations.org/photos/');
+	let photosPending = $state(true);
+
+	$effect(() => {
+		let cancelled = false;
+		photosPending = true;
+		data.photoData.then((photoData) => {
+			if (cancelled) return;
+			photos = photoData?.photos ?? [];
+			if (photoData?.photoBaseUrl) photoBaseUrl = photoData.photoBaseUrl;
+			photosPending = false;
+		});
+		return () => {
+			cancelled = true;
+		};
+	});
 
 	let selectedPhotoIndex = $state(0);
 	let toast = $state('');
@@ -195,7 +213,9 @@
 		<div
 			class="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 shadow-xl shadow-black/20"
 		>
-			{#if currentPhotoUrl}
+			{#if photosPending}
+				<div class="h-60 w-full animate-pulse bg-white/5 sm:h-72 lg:h-80"></div>
+			{:else if currentPhotoUrl}
 				<DetailImage
 					src={currentPhotoUrl}
 					alt="Station photo by {photos[selectedPhotoIndex].photographer}"

@@ -4,7 +4,7 @@ import type { PageServerLoad } from './$types';
 import { db } from '#lib/server/db';
 import { stations, stationOperations } from '#lib/server/schema';
 import { eq } from 'drizzle-orm';
-import { getStationPhotoData } from '#lib/server/photo-cache';
+import { getStationPhotoData, type StationPhotoData } from '#lib/server/photo-cache';
 import { mockMode } from '#lib/server/mock-mode';
 import { displayCity, normalizeCategory, normalizeCountry } from '#lib/features/stations/normalize';
 
@@ -32,17 +32,18 @@ export const load: PageServerLoad = async ({ params }) => {
 		throw error(404, 'Station not found in database. Please add it first.');
 	}
 
-	// Fetch photos if we have a stationIdGer
-	let photoData = null;
+	// Photos come from a third-party API. Return the promise instead of awaiting
+	// it: SvelteKit streams it, so the page renders immediately and the photo
+	// fills in when it arrives. Cached stations often resolve instantly.
+	let photoData: Promise<StationPhotoData | null> = Promise.resolve(null);
 	let pdfUrl = null;
 
 	if (station.stationIdGER) {
 		if (mockMode) {
 			const { mockStationPhotos } = await import('#lib/mocks');
-			photoData = { photoBaseUrl: '/', photos: mockStationPhotos };
+			photoData = Promise.resolve({ photoBaseUrl: '/', photos: mockStationPhotos });
 		} else {
-			// Cached: a station opened from search often needs no request at all.
-			photoData = await getStationPhotoData(station.country, station.stationIdGER);
+			photoData = getStationPhotoData(station.country, station.stationIdGER);
 		}
 		pdfUrl = getStationPdfUrl(station.stationIdGER);
 	}
@@ -83,8 +84,7 @@ export const load: PageServerLoad = async ({ params }) => {
 					importedAt: operations.importedAt
 				}
 			: null,
-		photos: photoData?.photos || [],
-		photoBaseUrl: photoData?.photoBaseUrl || 'https://api.railway-stations.org/photos/',
+		photoData,
 		pdfUrl: pdfUrl
 	};
 };
