@@ -11,26 +11,21 @@
 ## Done
 - Perf work, A/B measured: photo cache (bounded, LRU, miss TTL), favorites API
   shared cache, session memo, trimmed payloads, DB pool sizing, narrowed search
-  retry, streamed station photo. 8 local commits, not pushed.
-- Admin telemetry: `/insights` dashboard (12 parallel aggregates), admin-only.
-- Indexes for `pending_edits` and `sessions` (schema + `drizzle/0002_admin_queue_indexes.sql`).
-- Test infra: `test/helpers/{event,http,db}.ts`, `$app/manifest` and
-  `$app/service-worker` mocks, `unstubGlobals`, `$app/state`/`$app/env` reset in setup,
-  PGlite client exported for rollback helpers.
-- 40 new tests, all green (280 total): handler tests for the station page, search,
-  pending queue, edit page, logout, OAuth callback and favorites API; component
-  flows for Home (filters, suggestions), offline search, Favorites, Station page,
-  StationMap, CookieBanner; consent state; station-cache persistence; service worker.
-- Fixed a real bug found by the tests: the search input on a results page was reset
-  on every keystroke by the URL-sync effect (`src/routes/+page.svelte`).
-- 26 screenshots at `/tmp/opencode/shots/` (13 routes x mobile/desktop) for the user.
+  retry, streamed station photo.
+- Admin telemetry: `/insights` dashboard (12 parallel aggregates), admin-only,
+  plus indexes for `pending_edits` and `sessions`.
+- Test infra + 40 new tests (50 files / 280 total): handler tests (station page,
+  search, pending queue, edit page, logout, OAuth callback, favorites API),
+  component flows (Home filters/suggestions, offline search, Favorites, Station
+  page, StationMap, CookieBanner), consent state, station-cache persistence,
+  service worker.
+- Fixed: search input reset on results pages; insights tables scroll on phones;
+  secondary text contrast on insights aligned to the rest of the app.
+- Full UI pass across all routes (structure, a11y names, overflow, contrast,
+  responsive heuristics) - clean. 22 screenshots under `/tmp/opencode/shots/`.
+- Everything committed and pushed (Vercel deploys on push); dev servers stopped.
 
-## In progress
-- 4 background audits: public pages visual check, signed-in pages visual check,
-  cross-page consistency, client bundle audit. Collect reports, then fix findings.
-
-## Remaining
-- Final `bun run check`, `bun run lint`, `bun run test` (check and test already pass).
-- Changelog entry for user-visible changes (`src/lib/changelog.ts`).
-- Push the batch (Vercel deploys on push).
-- Stop the mock dev servers on ports 4312 and 4313.
+## Open
+- The four background audits (public pages, signed-in pages, cross-page
+  consistency, bundle weight) never reported back. If their findings arrive,
+  fix them and push a follow-up.
