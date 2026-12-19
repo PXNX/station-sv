@@ -60,7 +60,7 @@ describe('getStationPhotoData', () => {
 		expect(a?.photos).toHaveLength(2);
 	});
 
-	it('caches a miss briefly and retries after it expires', async () => {
+	it('caches a miss for an hour and retries after it expires', async () => {
 		vi.useFakeTimers();
 		const fetchMock = vi.fn(async () => jsonResponse({ error: 'nope' }, 404));
 		vi.stubGlobal('fetch', fetchMock);
@@ -69,7 +69,7 @@ describe('getStationPhotoData', () => {
 		await getStationPhotoData('de', 3);
 		expect(fetchMock).toHaveBeenCalledOnce();
 
-		vi.setSystemTime(Date.now() + 61_000);
+		vi.setSystemTime(Date.now() + 60 * 60 * 1000 + 1);
 		await getStationPhotoData('de', 3);
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 	});
@@ -88,6 +88,42 @@ describe('getStationPhotoData', () => {
 		vi.setSystemTime(Date.now() + 2);
 		await getStationPhotoData('de', 4);
 		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+
+	it('bounds how many outbound requests run at once', async () => {
+		let active = 0;
+		let maxActive = 0;
+		const fetchMock = vi.fn(async () => {
+			active += 1;
+			maxActive = Math.max(maxActive, active);
+			await new Promise((resolve) => setTimeout(resolve, 5));
+			active -= 1;
+			return jsonResponse(photoPayload);
+		});
+		vi.stubGlobal('fetch', fetchMock);
+
+		await Promise.all(
+			Array.from({ length: 20 }, (_, offset) => getStationPhotoData('de', 100 + offset))
+		);
+
+		expect(maxActive).toBeLessThanOrEqual(5);
+	});
+
+	it('keeps entries that are still being read when the cache is full', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => jsonResponse(photoPayload))
+		);
+
+		for (let stationIdGer = 0; stationIdGer < 200; stationIdGer += 1) {
+			await getStationPhotoData('de', stationIdGer);
+		}
+		// Touch the oldest entry, then overflow the cache.
+		await getStationPhotoData('de', 0);
+		await getStationPhotoData('de', 300);
+
+		expect(peekStationPhoto('de', 0)).toBeDefined();
+		expect(peekStationPhoto('de', 1)).toBeUndefined();
 	});
 
 	it('keeps at most 200 entries, dropping the oldest', async () => {

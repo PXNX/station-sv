@@ -15,8 +15,12 @@ const DEFAULT_PHOTO_BASE = 'https://api.railway-stations.org/photos';
 
 /** Successful lookups rarely change (photos are appended); misses may be temporary. */
 const DATA_TTL_MS = 6 * 60 * 60 * 1000;
-const MISS_TTL_MS = 60 * 1000;
+// A station without photos is retried at most once an hour: without this, every
+// search re-asks the third party for all its photoless stations every minute.
+const MISS_TTL_MS = 60 * 60 * 1000;
 const MAX_ENTRIES = 200;
+/** Cap on simultaneous requests to the photo host; the rest wait their turn. */
+const MAX_CONCURRENT = 5;
 
 interface Entry {
 	data: StationPhotoData | null;
@@ -36,11 +40,13 @@ function read(key: string): StationPhotoData | null | undefined {
 		cache.delete(key);
 		return undefined;
 	}
+	// Re-insert so eviction drops the least recently *used* entry, not written.
+	cache.delete(key);
+	cache.set(key, entry);
 	return entry.data;
 }
 
 function write(key: string, data: StationPhotoData | null) {
-	// Re-insert so the oldest entry is always the least recently written.
 	cache.delete(key);
 	cache.set(key, { data, expiresAt: Date.now() + (data ? DATA_TTL_MS : MISS_TTL_MS) });
 	while (cache.size > MAX_ENTRIES) {
@@ -48,6 +54,26 @@ function write(key: string, data: StationPhotoData | null) {
 		if (oldest === undefined) break;
 		cache.delete(oldest);
 	}
+}
+
+// Counting semaphore: a permit is handed straight to the next waiter on
+// release, so `active` can never exceed MAX_CONCURRENT. A free permit is taken
+// synchronously, so the common case adds no microtask before the request.
+let active = 0;
+const waiters: (() => void)[] = [];
+
+function acquire(): Promise<void> | null {
+	if (active < MAX_CONCURRENT) {
+		active += 1;
+		return null;
+	}
+	return new Promise<void>((resolve) => waiters.push(resolve));
+}
+
+function release(): void {
+	const next = waiters.shift();
+	if (next) next();
+	else active -= 1;
 }
 
 /**
@@ -89,7 +115,15 @@ export function getStationPhotoData(
 	const pending = inflight.get(key);
 	if (pending) return pending;
 
-	const request = fetchStationPhotoData(country, stationIdGer)
+	const request = (async () => {
+		const waiting = acquire();
+		if (waiting) await waiting;
+		try {
+			return await fetchStationPhotoData(country, stationIdGer);
+		} finally {
+			release();
+		}
+	})()
 		.then((data) => {
 			write(key, data);
 			return data;
@@ -103,4 +137,6 @@ export function getStationPhotoData(
 export function clearPhotoCache() {
 	cache.clear();
 	inflight.clear();
+	active = 0;
+	waiters.length = 0;
 }
