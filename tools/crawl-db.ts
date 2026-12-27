@@ -202,11 +202,17 @@ class DBStationCrawler {
 
 			hasWifi: dbStation.hasWiFi ?? false,
 			wifiHasLimit: undefined,
-			wifiNotes: dbStation.hasWiFi ? 'Free DB WiFi (WIFIonICE)' : undefined,
+			// StaDa only reports public Wi-Fi availability; it does not name the
+			// network or guarantee it is free. WIFIonICE is the on-train service,
+			// not station Wi-Fi, so we keep the note source-faithful.
+			wifiNotes: dbStation.hasWiFi ? 'Public Wi-Fi available' : undefined,
 
+			// StaDa reports "public facilities" (not specifically toilets). We map it
+			// as the closest available signal and keep the note generic.
 			hasToilets: dbStation.hasPublicFacilities ?? undefined,
 			toiletNotes: dbStation.hasPublicFacilities ? 'Public facilities available' : undefined,
-			toiletsOpenAtNight: is24h ? true : undefined,
+			// Do not infer night availability from a 24/7 staffing window.
+			toiletsOpenAtNight: undefined,
 
 			hasOutlets: undefined,
 			outletNotes: undefined,
