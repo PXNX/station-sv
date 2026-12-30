@@ -1,7 +1,9 @@
 <!-- src/routes/changelog/+page.svelte -->
 <script lang="ts">
 	import { changelog, CHANGE_KIND_LABELS, type ChangeKind } from '#lib/changelog';
-	import { Badge, Card, PageHeader } from '#lib/components/ui';
+	import Badge from '#lib/components/ui/Badge.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import type { Tone } from '#lib/design/tokens';
 	import { formatLongDate } from '#lib/utils/format';
 	import FluentEmojiSparkles from '~icons/fluent-emoji/sparkles';

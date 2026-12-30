@@ -15,7 +15,7 @@ export type Snapshot<T = any> = Kit.Snapshot<T>;
 export type ErrorProps = { error: App.Error };
 type PageServerParentData = EnsureDefined<LayoutServerData>;
 type PageParentData = EnsureDefined<LayoutData>;
-type LayoutRouteId = RouteId | "/" | "/(admin)/pending" | "/(authorized)/station/[eva]/edit" | "/about" | "/auth/login" | "/changelog" | "/favorites" | "/offline" | "/privacy-policy" | "/station/[eva]" | null
+type LayoutRouteId = RouteId | "/" | "/(admin)/insights" | "/(admin)/pending" | "/(authorized)/station/[eva]/edit" | "/about" | "/auth/login" | "/changelog" | "/favorites" | "/offline" | "/privacy-policy" | "/station/[eva]" | null
 type LayoutParams = RouteParams & { eva?: string | undefined }
 type LayoutServerParentData = EnsureDefined<{}>;
 type LayoutParentData = EnsureDefined<{}>;

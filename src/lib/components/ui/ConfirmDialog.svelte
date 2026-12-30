@@ -63,7 +63,7 @@
 	<div
 		class="modal-box border border-white/12 bg-slate-900/95 text-white shadow-2xl backdrop-blur-md"
 	>
-		<h3 id={titleId} class="text-lg font-bold">{title}</h3>
+		<h2 id={titleId} class="text-lg font-bold">{title}</h2>
 		<p class="py-4 text-white/75">{message}</p>
 		<div class="modal-action">
 			<Button variant="ghost" onclick={cancel}>{cancelLabel}</Button>

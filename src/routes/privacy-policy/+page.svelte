@@ -1,6 +1,7 @@
 <!-- src/routes/privacy-policy/+page.svelte -->
 <script lang="ts">
-	import { Card, PageHeader } from '#lib/components/ui';
+	import Card from '#lib/components/ui/Card.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import FluentEmojiInformationSource from '~icons/fluent-emoji/information';
 </script>
 

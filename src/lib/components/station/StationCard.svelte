@@ -9,14 +9,17 @@
 	import { AMENITIES } from '#lib/features/stations/amenities';
 	import PreviewImage from '#lib/components/station/PreviewImage.svelte';
 	import { favorites } from '#lib/features/favorites/state.svelte';
-	import { Spinner } from '#lib/components/ui';
+	import Spinner from '#lib/components/ui/Spinner.svelte';
 	import type { StationWithPhoto } from '#lib/types';
 
 	interface Props {
 		station: StationWithPhoto;
+		eager?: boolean;
 	}
 
-	let { station }: Props = $props();
+	let { station, eager = false }: Props = $props();
+
+	const loading = $derived(eager ? ('eager' as const) : ('lazy' as const));
 
 	const category = $derived(getCategoryStyles(station.category));
 	const isFavorite = $derived(favorites.has(station.eva));
@@ -51,20 +54,25 @@
 			{#if station.photo}
 				<!-- Streamed from the server: the card is already usable while this loads. -->
 				{#await station.photo}
-					<PreviewImage src={null} alt={station.name} class="size-14 rounded-xl" />
+					<PreviewImage src={null} alt={station.name} class="size-14 rounded-xl" {loading} />
 				{:then url}
-					<PreviewImage src={url} alt={station.name} class="size-14 rounded-xl" />
+					<PreviewImage src={url} alt={station.name} class="size-14 rounded-xl" {loading} />
 				{:catch}
-					<PreviewImage src={null} alt={station.name} class="size-14 rounded-xl" />
+					<PreviewImage src={null} alt={station.name} class="size-14 rounded-xl" {loading} />
 				{/await}
 			{:else}
-				<PreviewImage src={station.photoUrl} alt={station.name} class="size-14 rounded-xl" />
+				<PreviewImage
+					src={station.photoUrl}
+					alt={station.name}
+					class="size-14 rounded-xl"
+					{loading}
+				/>
 			{/if}
 		</div>
 
 		<div class="min-w-0 flex-1">
 			<div class="flex items-center gap-2">
-				<h3 class="truncate text-base font-bold text-white sm:text-lg">{station.name}</h3>
+				<h2 class="truncate text-base font-bold text-white sm:text-lg">{station.name}</h2>
 				<span
 					class="badge hidden shrink-0 border px-2 py-0.5 text-[10px] font-semibold sm:inline {category.badge}"
 				>
@@ -83,7 +91,7 @@
 					<span
 						class="badge badge-xs inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold {available
 							? 'bg-emerald-400/10 text-emerald-300'
-							: 'bg-white/[0.04] text-white/50'}"
+							: 'bg-white/[0.04] text-white/55'}"
 						title={available ? `${amenity.label}: available` : `${amenity.label}: not reported`}
 					>
 						<amenity.icon class="size-3" />
@@ -103,7 +111,7 @@
 		title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
 		class="btn btn-square btn-sm relative z-10 size-9 shrink-0 rounded-xl border transition-all duration-200 {isFavorite
 			? 'border-rose-400/40 bg-rose-500/15 text-rose-300'
-			: 'border-white/10 bg-white/[0.04] text-white/35 hover:border-rose-400/40 hover:text-rose-300'}"
+			: 'border-white/10 bg-white/[0.04] text-white/60 hover:border-rose-400/40 hover:text-rose-300'}"
 	>
 		{#if isFavorite}
 			<FluentHeart24Filled class="animate-heart-pop size-5" />

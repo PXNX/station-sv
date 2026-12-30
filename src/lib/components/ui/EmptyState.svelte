@@ -19,7 +19,7 @@
 <Card padding="none" class={className}>
 	<div class="flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
 		{#if Icon}<Icon class="size-14" />{/if}
-		<h3 class="text-xl font-bold text-white">{title}</h3>
+		<h2 class="text-xl font-bold text-white">{title}</h2>
 		{#if description}
 			<p class="max-w-md text-white/60">{description}</p>
 		{/if}

@@ -9,15 +9,13 @@
 	import FluentEmojiThreeOClock from '~icons/fluent-emoji/three-oclock';
 	import FluentEmojiSatelliteAntenna from '~icons/fluent-emoji/satellite-antenna';
 	import FluentEmojiInformation from '~icons/fluent-emoji/information';
-	import {
-		Alert,
-		Button,
-		Card,
-		CheckboxField,
-		ConfirmDialog,
-		PageHeader,
-		TextField
-	} from '#lib/components/ui';
+	import Alert from '#lib/components/ui/Alert.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import CheckboxField from '#lib/components/ui/CheckboxField.svelte';
+	import ConfirmDialog from '#lib/components/ui/ConfirmDialog.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
+	import TextField from '#lib/components/ui/TextField.svelte';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form: actionData }: { data: PageData; form: ActionData } = $props();

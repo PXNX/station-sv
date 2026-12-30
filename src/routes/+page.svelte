@@ -28,7 +28,11 @@
 	import { recentlyViewed } from '#lib/features/stations/recent.svelte';
 	import { network } from '#lib/features/network/online.svelte';
 	import { INPUT_CLASS } from '#lib/design/tokens';
-	import { Button, Card, EmptyState, PageHeader, Spinner } from '#lib/components/ui';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
+	import Spinner from '#lib/components/ui/Spinner.svelte';
 
 	interface Props {
 		data: PageData;
@@ -67,6 +71,9 @@
 
 	const RECENT_KEY = 'station_recent_searches';
 	const FILTER_KEY = 'station_search_filters';
+	// Constructing a collator per comparison is expensive; one shared instance
+	// keeps repeated sorting of the result list cheap.
+	const nameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
 	function readJson<T>(key: string, fallback: T): T {
 		if (!browser) return fallback;
@@ -148,19 +155,27 @@
 		return station;
 	}
 
-	$effect(() => writeJson(FILTER_KEY, filters));
+	// Persist filters only after onMount has restored the saved ones; writing
+	// earlier would overwrite them with the URL/default values before the read.
+	let filtersHydrated = $state(false);
+	$effect(() => {
+		const current = { ...filters };
+		if (filtersHydrated) writeJson(FILTER_KEY, current);
+	});
 	$effect(() => network.start());
 	$effect(() => recentlyViewed.load());
 	$effect(() => rememberStations((data.stations ?? []).map(withoutPendingPhoto)));
 
 	onMount(() => {
+		// Restore saved filters only when the URL carried none: an explicit
+		// link (?wifi=on) always wins over what was saved last time.
 		const savedFilters = readJson<Record<string, boolean>>(FILTER_KEY, {});
-		for (const { key } of AMENITIES) {
-			if (data.filters?.[key as keyof typeof data.filters] === undefined && savedFilters[key]) {
-				filters[key] = true;
-			}
+		const fromUrl = AMENITIES.some(({ key }) => data.filters?.[key as keyof typeof data.filters]);
+		if (!fromUrl) {
+			for (const { key } of AMENITIES) filters[key] = Boolean(savedFilters[key]);
 		}
 		recent = readJson<string[]>(RECENT_KEY, []);
+		filtersHydrated = true;
 	});
 
 	// Reconnecting: drop the local override so server results take over again.
@@ -185,7 +200,7 @@
 			list = list.filter((s) => activeFilters.every((a) => s[a.field] === true));
 		}
 		if (sort === 'name') {
-			list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+			list = [...list].sort((a, b) => nameCollator.compare(a.name, b.name));
 		}
 		return list;
 	});
@@ -265,6 +280,10 @@
 				const payload = await response.json();
 				const next = Array.isArray(payload) ? payload.slice(0, 6) : [];
 				suggestionCache.set(term, next);
+				// The cache lives for the whole session; keep the newest 50 terms.
+				if (suggestionCache.size > 50) {
+					suggestionCache.delete(suggestionCache.keys().next().value!);
+				}
 				// The input may have changed while the request was in flight.
 				if (query.trim() !== term) return;
 				suggestions = next;
@@ -315,6 +334,7 @@
 	onDestroy(() => {
 		clearTimeout(debounceTimer);
 		request?.abort();
+		suggestionCache.clear();
 	});
 </script>
 
@@ -353,7 +373,9 @@
 					aria-label="Station or city"
 					role="combobox"
 					aria-expanded={showSuggestions && suggestions.length > 0}
-					aria-controls="station-suggestions"
+					aria-controls={showSuggestions && suggestions.length > 0
+						? 'station-suggestions'
+						: undefined}
 					aria-autocomplete="list"
 					aria-activedescendant={activeSuggestion >= 0
 						? `station-suggestion-${activeSuggestion}`
@@ -435,7 +457,7 @@
 		</fieldset>
 
 		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-			<p class="text-xs text-white/55">2+ characters · filters apply instantly</p>
+			<p class="text-xs text-white/55">2+ characters · filters narrow the results</p>
 			<Button type="submit" loading={searching} disabled={query.trim().length < 2}>
 				Search stations
 				<FluentArrowRight24Regular class="size-4" />
@@ -551,8 +573,8 @@
 
 	{#if view === 'list'}
 		<div class="stagger grid gap-3 xl:grid-cols-2">
-			{#each results as station (station.eva)}
-				<StationCard {station} />
+			{#each results as station, index (station.eva)}
+				<StationCard {station} eager={index === 0} />
 			{/each}
 		</div>
 	{:else}

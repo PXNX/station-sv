@@ -5,7 +5,12 @@
 	import FluentEmojiCrossMark from '~icons/fluent-emoji/cross-mark';
 	import FluentEmojiHourglass from '~icons/fluent-emoji/hourglass-not-done';
 	import { formatDateTime } from '#lib/utils/format';
-	import { Alert, Badge, Button, Card, EmptyState, PageHeader } from '#lib/components/ui';
+	import Alert from '#lib/components/ui/Alert.svelte';
+	import Badge from '#lib/components/ui/Badge.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import { resolve } from '$app/paths';
 
 	let { data, form } = $props();
@@ -27,28 +32,32 @@
 		edit: Record<string, unknown>,
 		station: Record<string, unknown>
 	): DiffField[] {
-		const fields: DiffField[] = [
-			['Warm sleeping area', 'hasWarmSleep', 'has_warm_sleep'],
-			['Sleep notes', 'sleepNotes', 'sleep_notes'],
-			['Power outlets', 'hasOutlets', 'has_outlets'],
-			['Outlet notes', 'outletNotes', 'outlet_notes'],
-			['Toilets', 'hasToilets', 'has_toilets'],
-			['Toilet notes', 'toiletNotes', 'toilet_notes'],
-			['Night toilets', 'toiletsOpenAtNight', 'toilets_open_at_night'],
-			['Open 24/7', 'isOpen24h', 'is_open_24h'],
-			['Opening hours', 'openingHours', 'opening_hours'],
-			['WiFi', 'hasWifi', 'has_wifi'],
-			['WiFi data limit', 'wifiHasLimit', 'wifi_has_limit'],
-			['WiFi notes', 'wifiNotes', 'wifi_notes'],
-			['Additional info', 'additionalInfo', 'additional_info']
-		].map(([label, editKey, stationKey]) => {
-			const oldValue = station[stationKey as string];
-			const newValue = edit[editKey as string];
+		// Both the edit and the station row come from Drizzle, so they share the
+		// same camelCase property names.
+		const fields: DiffField[] = (
+			[
+				['Warm sleeping area', 'hasWarmSleep'],
+				['Sleep notes', 'sleepNotes'],
+				['Power outlets', 'hasOutlets'],
+				['Outlet notes', 'outletNotes'],
+				['Toilets', 'hasToilets'],
+				['Toilet notes', 'toiletNotes'],
+				['Night toilets', 'toiletsOpenAtNight'],
+				['Open 24/7', 'isOpen24h'],
+				['Opening hours', 'openingHours'],
+				['WiFi', 'hasWifi'],
+				['WiFi data limit', 'wifiHasLimit'],
+				['WiFi notes', 'wifiNotes'],
+				['Additional info', 'additionalInfo']
+			] as const
+		).map(([label, key]) => {
+			const oldValue = station[key];
+			const newValue = edit[key];
 			// An empty string and null both mean "not set", so clearing a field
 			// shows up as a change instead of being filtered out.
 			const normalize = (value: unknown) => (value === '' || value === undefined ? null : value);
 			return {
-				label: label as string,
+				label,
 				oldValue,
 				newValue,
 				hasChanged: newValue !== undefined && normalize(newValue) !== normalize(oldValue)
@@ -117,7 +126,7 @@
 					</div>
 
 					{#if !data.isAdmin}
-						<p class="mt-3 text-xs text-amber-300">Awaiting admin review</p>
+						<Badge tone="warning" class="mt-3">Awaiting admin review</Badge>
 					{/if}
 
 					<div class="mt-5 space-y-2">

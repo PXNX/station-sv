@@ -7,9 +7,11 @@
 		src: string | null | undefined;
 		alt: string;
 		class?: string;
+		/** The first visible card is likely the LCP image; let it load eagerly. */
+		loading?: 'lazy' | 'eager';
 	}
 
-	let { src, alt, class: className = '' }: Props = $props();
+	let { src, alt, class: className = '', loading = 'lazy' }: Props = $props();
 
 	let loaded = $state(false);
 	let error = $state(false);
@@ -32,13 +34,15 @@
 	const shouldShow = $derived(!!src && !error);
 </script>
 
-<div class="relative overflow-hidden rounded-2xl {className}">
+<div class="relative overflow-hidden rounded-xl {className}">
 	{#if shouldShow}
 		<img
 			bind:this={img}
 			{src}
 			{alt}
-			loading="lazy"
+			width="56"
+			height="56"
+			{loading}
 			decoding="async"
 			class="size-full object-cover transition-opacity duration-300 {loaded
 				? 'opacity-100'

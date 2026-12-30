@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatLongDate } from './format';
+import { formatDate, formatDateTime, formatLongDate } from './format';
 
 describe('formatDate', () => {
 	it('pads day and month', () => {
@@ -14,8 +14,18 @@ describe('formatDate', () => {
 		expect(formatDate('2024-06-15T12:00:00')).toBe('15.06.2024');
 	});
 
-	it('documents the current behaviour for invalid input', () => {
-		expect(formatDate('not-a-date')).toBe('NaN.NaN.NaN');
+	it('renders a dash for invalid input instead of NaN', () => {
+		expect(formatDate('not-a-date')).toBe('–');
+	});
+});
+
+describe('formatDateTime', () => {
+	it('includes the year so old timestamps stay unambiguous', () => {
+		expect(formatDateTime('2026-12-12T14:30:00')).toBe('12 Dec 2026, 14:30');
+	});
+
+	it('renders a dash for invalid input instead of throwing', () => {
+		expect(formatDateTime('not-a-date')).toBe('–');
 	});
 });
 

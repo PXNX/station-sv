@@ -64,7 +64,9 @@ describe('home page', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Name A–Z' }));
 
-		const names = screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
+		const names = screen
+			.getAllByRole('heading', { level: 2 })
+			.map((heading) => heading.textContent);
 		expect(names).toEqual(['Alpha', 'Beta']);
 	});
 

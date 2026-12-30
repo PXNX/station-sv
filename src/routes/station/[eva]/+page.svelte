@@ -17,7 +17,11 @@
 	import FluentLocation24Regular from '~icons/fluent/location-24-regular';
 	import FluentMap24Regular from '~icons/fluent/map-24-regular';
 	import FluentInfo24Regular from '~icons/fluent/info-24-regular';
-	import { Alert, Badge, Button, Card, IconButton } from '#lib/components/ui';
+	import Alert from '#lib/components/ui/Alert.svelte';
+	import Badge from '#lib/components/ui/Badge.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import { favorites } from '#lib/features/favorites/state.svelte';
 	import { getCategoryStyles } from '#lib/features/stations/categories';
 	import { getTransportStyle } from '#lib/features/stations/transports';
@@ -157,7 +161,6 @@
 		name="description"
 		content="Amenities, train types and practical information for {station.name}."
 	/>
-	<meta name="view-transition" content="same-origin" />
 </svelte:head>
 
 <div class="animate-fade-up">
@@ -190,7 +193,7 @@
 					<span class="font-mono text-xs text-white/55">DS100 {operations.ds100}</span>
 				{/if}
 			</div>
-			<h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl xl:text-5xl">
+			<h1 class="mt-3 text-3xl font-bold tracking-tight break-words text-white sm:text-4xl">
 				{station.name}
 			</h1>
 			<p class="mt-2 text-base text-white/55">
@@ -228,13 +231,13 @@
 					<IconButton
 						icon={FluentChevronLeft24Regular}
 						label="Previous photo"
-						class="absolute top-1/2 left-3 -translate-y-1/2 border-0 bg-black/50 hover:bg-black/70"
+						class="absolute top-1/2 left-3 -translate-y-1/2 border-0 bg-black/50! hover:bg-black/70!"
 						onclick={prevPhoto}
 					/>
 					<IconButton
 						icon={FluentChevronRight24Regular}
 						label="Next photo"
-						class="absolute top-1/2 right-3 -translate-y-1/2 border-0 bg-black/50 hover:bg-black/70"
+						class="absolute top-1/2 right-3 -translate-y-1/2 border-0 bg-black/50! hover:bg-black/70!"
 						onclick={nextPhoto}
 					/>
 					<span class="badge absolute top-3 right-3 border-0 bg-black/60 text-xs text-white">
@@ -261,7 +264,9 @@
 					{/if}
 				</div>
 			{:else}
-				<div class="flex h-60 flex-col items-center justify-center gap-2 text-center lg:h-80">
+				<div
+					class="flex h-60 flex-col items-center justify-center gap-2 text-center sm:h-72 lg:h-80"
+				>
 					<FluentCamera24Regular class="size-10 text-white/30" />
 					<p class="text-sm text-white/50">No photo for this station yet.</p>
 					{#if uploadUrl}

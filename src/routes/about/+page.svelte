@@ -1,6 +1,7 @@
 <!-- src/routes/about/+page.svelte -->
 <script lang="ts">
-	import { Card, PageHeader } from '#lib/components/ui';
+	import Card from '#lib/components/ui/Card.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import type { IconComponent } from '#lib/design/tokens';
 	import FluentEmojiStation from '~icons/fluent-emoji/station';
 	import FluentEmojiInformationSource from '~icons/fluent-emoji/information';
@@ -86,7 +87,7 @@
 	/>
 
 	<div class="space-y-5">
-		<Card title="What is this?" titleSize="lg" icon={FluentEmojiStation} class="max-w-3xl">
+		<Card title="What is this?" titleSize="lg" icon={FluentEmojiStation}>
 			<div class="space-y-3 text-sm leading-relaxed text-white/65">
 				<p>
 					Station Atlas helps travelers find stations with the facilities that matter — warm places

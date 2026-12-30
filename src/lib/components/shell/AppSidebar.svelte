@@ -117,7 +117,10 @@
 			<a
 				href={resolve('/privacy-policy')}
 				aria-current={pathname === '/privacy-policy' ? 'page' : undefined}
-				class="inline-flex min-h-6 items-center transition-colors hover:text-white/70"
+				class="inline-flex min-h-6 items-center transition-colors hover:text-white/70 {pathname ===
+				'/privacy-policy'
+					? 'text-white'
+					: ''}"
 			>
 				Privacy
 			</a>

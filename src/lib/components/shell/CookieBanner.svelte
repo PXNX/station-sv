@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { consent } from '#lib/features/consent/state.svelte';
-	import { Button } from '#lib/components/ui';
+	import Button from '#lib/components/ui/Button.svelte';
 	import FluentEmojiCookie from '~icons/fluent-emoji/cookie';
 
 	onMount(() => {

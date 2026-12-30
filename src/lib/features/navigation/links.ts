@@ -1,6 +1,6 @@
 // src/lib/features/navigation/links.ts
-// One definition of the main navigation, shared by the desktop sidebar, the
-// mobile header and the bottom dock.
+// One definition of the main navigation, shared by the desktop sidebar and the
+// mobile header.
 import type { IconComponent } from '#lib/design/tokens';
 import FluentSearch24Regular from '~icons/fluent/search-24-regular';
 import FluentHeart24Regular from '~icons/fluent/heart-24-regular';

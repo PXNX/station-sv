@@ -5,6 +5,7 @@
 	import FluentPerson24Regular from '~icons/fluent/person-24-regular';
 	import FluentSignOut24Regular from '~icons/fluent/sign-out-24-regular';
 	import FluentStar24Regular from '~icons/fluent/star-24-regular';
+	import FluentDataBar24Regular from '~icons/fluent/data-bar-vertical-24-regular';
 
 	interface Props {
 		user: { isAdmin?: boolean; name?: string } | null;
@@ -17,7 +18,7 @@
 <header
 	class="bg-ink-950/85 sticky top-0 z-40 border-b border-white/8 shadow-lg shadow-black/20 backdrop-blur-xl lg:hidden"
 >
-	<div class="navbar min-h-14 px-3 sm:px-4">
+	<div class="navbar min-h-14 px-4 sm:px-6 lg:px-8">
 		<a href={resolve('/')} class="group flex items-center gap-2.5" aria-label="Station Atlas home">
 			<span
 				class="bg-signal-400 text-ink-950 shadow-signal-500/25 grid size-8 place-items-center rounded-lg shadow-md transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-6"
@@ -43,6 +44,12 @@
 								<a href={resolve('/(admin)/pending')}>
 									<FluentStar24Regular class="size-4" />
 									Pending edits
+								</a>
+							</li>
+							<li>
+								<a href={resolve('/(admin)/insights')}>
+									<FluentDataBar24Regular class="size-4" />
+									Insights
 								</a>
 							</li>
 						{/if}

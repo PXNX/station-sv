@@ -30,6 +30,10 @@
 	"/favorites": [
 		"src/routes/+layout.server.ts"
 	],
+	"/(admin)/insights": [
+		"src/routes/(admin)/insights/+page.server.ts",
+		"src/routes/+layout.server.ts"
+	],
 	"/offline": [
 		"src/routes/offline/+page.ts",
 		"src/routes/+layout.server.ts"

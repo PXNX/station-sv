@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@plugin '@tailwindcss/typography';
 @plugin 'daisyui' {
 	themes: dark --default;
 	logs: false;
@@ -16,6 +15,8 @@
 	--color-ink-950: #060a12;
 	--color-ink-900: #0a1020;
 	--color-ink-800: #111a2c;
+	--color-signal-100: #fef3c7;
+	--color-signal-200: #fde68a;
 	--color-signal-300: #fcd34d;
 	--color-signal-400: #fbbf24;
 	--color-signal-500: #f59e0b;
@@ -174,6 +175,10 @@
 	}
 	& > *:nth-child(n + 7) {
 		animation-delay: 0.2s;
+	}
+	/* Long lists: only the first cards animate in, the rest paint immediately. */
+	& > *:nth-child(n + 9) {
+		animation: none;
 	}
 }
 

@@ -12,11 +12,16 @@ import {
 } from '#lib/features/stations/normalize';
 
 export const GET: RequestHandler = async ({ url }) => {
+	// The payload depends only on `evas`, so every response - including the
+	// empty ones - may be cached by the browser and CDN.
+	const cacheHeaders = {
+		'cache-control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'
+	};
 	// Get favorite EVA numbers from URL params
 	const evaParam = url.searchParams.get('evas');
 
 	if (!evaParam) {
-		return json({ stations: [] });
+		return json({ stations: [] }, { headers: cacheHeaders });
 	}
 
 	const evaNumbers = evaParam
@@ -25,7 +30,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		.filter((eva) => !isNaN(eva));
 
 	if (evaNumbers.length === 0) {
-		return json({ stations: [] });
+		return json({ stations: [] }, { headers: cacheHeaders });
 	}
 
 	// Only the columns the response actually carries.
@@ -80,12 +85,5 @@ export const GET: RequestHandler = async ({ url }) => {
 
 	// The payload depends only on `evas`, so repeat visits can be served from
 	// the browser or CDN cache.
-	return json(
-		{ stations: stationsWithPhotos },
-		{
-			headers: {
-				'cache-control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'
-			}
-		}
-	);
+	return json({ stations: stationsWithPhotos }, { headers: cacheHeaders });
 };

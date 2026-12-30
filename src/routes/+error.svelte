@@ -12,7 +12,7 @@
 	import FluentArrowLeft24Regular from '~icons/fluent/arrow-left-24-regular';
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
 	import FluentArrowClockwise24Regular from '~icons/fluent/arrow-clockwise-24-regular';
-	import { Button } from '#lib/components/ui';
+	import Button from '#lib/components/ui/Button.svelte';
 	import { network } from '#lib/features/network/online.svelte';
 	import { SURFACE_PANEL, cx, type IconComponent } from '#lib/design/tokens';
 
@@ -99,7 +99,7 @@
 </script>
 
 <svelte:head>
-	<title>{view.title} · {status} · Station Atlas</title>
+	<title>{view.title} · Station Atlas</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

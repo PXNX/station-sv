@@ -19,6 +19,8 @@
 		value: boolean | null | undefined;
 		yesLabel?: string;
 		noLabel?: string;
+		/** When true, a false value is the good outcome (e.g. a data cap). */
+		invert?: boolean;
 	}
 
 	interface Group {
@@ -73,7 +75,9 @@
 								label: 'Data limit',
 								value: station.wifi_has_limit,
 								yesLabel: 'Limited',
-								noLabel: 'Unlimited'
+								noLabel: 'Unlimited',
+								// A data cap is the bad outcome: style it inverted.
+								invert: true
 							}
 						]
 					: [])
@@ -101,7 +105,7 @@
 
 			<div class="mt-4 space-y-2">
 				{#each group.rows as row (row.label)}
-					{@const state = stateOf(row.value)}
+					{@const state = stateOf(row.invert && row.value != null ? !row.value : row.value)}
 					<div class="flex items-center gap-2 text-xs">
 						<span class="size-1.5 shrink-0 rounded-full {state.dot}"></span>
 						<span class="text-white/55">{row.label}</span>
@@ -117,7 +121,7 @@
 			</div>
 
 			{#if group.note}
-				<p class="mt-3 border-t border-white/8 pt-3 text-xs leading-relaxed text-white/50">
+				<p class="mt-3 border-t border-white/8 pt-3 text-xs leading-relaxed text-white/55">
 					{group.note}
 				</p>
 			{/if}

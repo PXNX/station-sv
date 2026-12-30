@@ -80,7 +80,7 @@
 			type="button"
 			onclick={dismiss}
 			aria-label="Dismiss install hint"
-			class="grid size-7 shrink-0 place-items-center rounded-lg text-white/40 transition-colors hover:bg-white/10 hover:text-white"
+			class="grid size-7 shrink-0 place-items-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
 		>
 			<span class="text-lg leading-none">×</span>
 		</button>

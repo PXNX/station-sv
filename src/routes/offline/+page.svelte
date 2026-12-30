@@ -1,7 +1,9 @@
 <!-- src/routes/offline/+page.svelte -->
 <script lang="ts">
 	import FluentCloudOffline24Regular from '~icons/fluent/cloud-offline-24-regular';
-	import { Button, Card, PageHeader } from '#lib/components/ui';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import { favorites } from '#lib/features/favorites/state.svelte';
 	import { network } from '#lib/features/network/online.svelte';
 	import { goto } from '$app/navigation';

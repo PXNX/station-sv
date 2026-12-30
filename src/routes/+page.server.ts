@@ -4,7 +4,12 @@ import { db } from '#lib/server/db';
 import { stations } from '#lib/server/schema';
 import { or, sql, asc, desc } from 'drizzle-orm';
 import type { StationWithPhoto } from '#lib/types';
-import { getStationPhotoData, peekStationPhoto } from '#lib/server/photo-cache';
+import {
+	getStationPhotoData,
+	peekStationPhoto,
+	type StationPhotoData
+} from '#lib/server/photo-cache';
+import { mockMode } from '#lib/server/mock-mode';
 import {
 	displayCity,
 	normalizeCategory,
@@ -115,7 +120,10 @@ type StationRow = {
  * Attach photos without making the page wait for them: a cached photo is used
  * right away, an unknown one is streamed as a promise the card fills in later.
  */
-function mergeStationData(dbStations: StationRow[]): StationWithPhoto[] {
+function mergeStationData(
+	dbStations: StationRow[],
+	mockPhoto?: StationPhotoData
+): StationWithPhoto[] {
 	return dbStations.map((dbStation) => {
 		const station: StationWithPhoto = {
 			eva: dbStation.eva,
@@ -136,6 +144,14 @@ function mergeStationData(dbStations: StationRow[]): StationWithPhoto[] {
 
 		const germanId = dbStation.stationIdGER;
 		if (!germanId) return station;
+
+		// Mock mode serves the fixtures' photos; never call the photo host.
+		if (mockPhoto) {
+			return {
+				...station,
+				photoUrl: photoUrl(mockPhoto.photoBaseUrl, mockPhoto.photos.at(-1)?.path)
+			};
+		}
 
 		const known = peekStationPhoto(dbStation.country, germanId);
 		if (known !== undefined) {
@@ -170,5 +186,11 @@ export const load: PageServerLoad = async ({ url }) => {
 	const { stations: rows, failed } = await searchStationsInDB(query);
 	if (failed) return { ...base, stations: [], searchFailed: true };
 
-	return { ...base, stations: mergeStationData(rows) };
+	let mockPhoto: StationPhotoData | undefined;
+	if (mockMode && rows.length > 0) {
+		const { mockStationPhotos } = await import('#lib/mocks');
+		mockPhoto = { photoBaseUrl: '/', photos: mockStationPhotos };
+	}
+
+	return { ...base, stations: mergeStationData(rows, mockPhoto) };
 };

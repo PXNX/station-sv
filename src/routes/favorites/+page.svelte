@@ -6,7 +6,11 @@
 	import FluentEmojiGlowingStar from '~icons/fluent-emoji/glowing-star';
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
 	import StationCard from '#lib/components/station/StationCard.svelte';
-	import { Button, ConfirmDialog, EmptyState, PageHeader, Spinner } from '#lib/components/ui';
+	import Button from '#lib/components/ui/Button.svelte';
+	import ConfirmDialog from '#lib/components/ui/ConfirmDialog.svelte';
+	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
+	import Spinner from '#lib/components/ui/Spinner.svelte';
 	import { favorites } from '#lib/features/favorites/state.svelte';
 	import { getCachedStations, rememberStations } from '#lib/features/stations/station-cache';
 	import { network } from '#lib/features/network/online.svelte';
@@ -109,9 +113,11 @@
 	</PageHeader>
 
 	{#if isStale}
-		<div class="alert alert-warning mb-5 border-amber-400/25 bg-amber-400/10 text-amber-100">
-			<FluentCloudOffline24Regular class="size-4" />
-			<span class="flex-1 text-sm">
+		<div
+			class="alert alert-warning mb-5 flex flex-wrap items-center gap-3 border-amber-400/25 bg-amber-400/10 text-amber-100"
+		>
+			<FluentCloudOffline24Regular class="size-4 shrink-0" />
+			<span class="min-w-0 flex-1 text-sm">
 				Showing saved copies — {network.online ? 'the connection is too slow' : "you're offline"}.
 			</span>
 			<Button

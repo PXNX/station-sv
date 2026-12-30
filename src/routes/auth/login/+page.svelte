@@ -7,7 +7,9 @@
 	import FluentCheckmarkCircle24Regular from '~icons/fluent/checkmark-circle-24-regular';
 	import FluentHeart24Regular from '~icons/fluent/heart-24-regular';
 	import FluentSearch24Regular from '~icons/fluent/search-24-regular';
-	import { Button, Card, PageHeader } from '#lib/components/ui';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 
 	const next = $derived(page.url.searchParams.get('next') || '/');
 
@@ -50,7 +52,7 @@
 				variant="secondary"
 				block
 				href={`/auth/login/google?next=${encodeURIComponent(next)}`}
-				class="text-ink-950 border-white/20 bg-white hover:bg-white/90"
+				class="text-ink-950! border-white/20 bg-white! hover:bg-white/90!"
 			>
 				<LogosGoogleIcon class="size-5" />
 				Continue with Google
