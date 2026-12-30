@@ -89,3 +89,47 @@
 - `tools/stations-latest.json`
 - `tools/stations-latest.sql`
 - `painpoints.md` (this document)
+
+## Follow-up pass (2026-12-30): resolutions for 2 and 4
+
+Point 2 (authoritative source pages missing/moved) and point 4 (overloaded station id semantics) were
+revisited with live checks, Wayback snapshots and the research-notes tooling (`research access`,
+`research render`) plus the `evidence-negative-log` / `manual-archive-lookup` / `genealogy-deep-pass`
+method patterns (dated checks, negative evidence, no invented data).
+
+### 2. Source pages — resolved and documented
+
+- Confirmed the DB API portal's HTTP 503 on 2026-12-30 is **maintenance mode** (rendered page), not a
+  moved product: `product/stada`, `stada/api/173477` (API 2.11.0) and `product/open-station` all
+  exist. Content verified via Wayback snapshots (2026-10-30) and indexed pages.
+- Confirmed current StaDa facts: API base `.../station-data/v2`, version 2.11.x, CC BY 4.0, one key
+  per app/customer, terms max 1 call/day/key (plan lists 10 req/s), contact email.
+- Found the current DB Open Data migration notice (portal moved 2024-03-10 to Mobilithek/GovData/
+  Opendata-ÖPNV); recorded the old dataset URL 404 as a dead end.
+- Verified OpenStation docs repo, product page, API base, both Mobilithek offers (NeTEx + SIRI FM),
+  both stable `bahnhof.de/daten/...` redirects, CC0/Apache-2.0 licence split, Mobilithek-vs-Marketplace
+  recommendations and breaking-change lead times.
+- Verified Railway-Stations.org OpenAPI/RSAPI details (string ids, shortCode semantics, per-photo
+  licences), Bahn-Vorhersage ODbL/attribution + Mobilithek stops offer, DB station WLAN pages
+  (WIFI@DB vs WIFIonICE) and DB station-plan PDF id behavior.
+- Rewrote `docs/STATION_DATA_SOURCES.md` with a dated source map, field mapping notes and an
+  access/negative-evidence log (dead/moved/maintenance URLs) so future passes do not retry blindly.
+
+### 4. Station id semantics — reconciled and documented
+
+- Confirmed the app uses `stations.station_id_ger` as the Railway-Stations.org station id for photo
+  lookups and map links, while also using it as the DB station number for `bahnhof.de` station-plan
+  PDFs. Added clear comments in `schema.ts`, `types.ts`, `photo-cache.ts`, `station/[eva]/+page.server.ts`
+  and the tools, and documented the full identity model in `docs/STATION_IDENTIFIERS.md`.
+- Audited all 5,409 StaDa stations against the live RS `de` list (8,593 stations): 5,354 id+location
+  matches (max 1,004 m), 55 exceptions. 27 had a unique RS match via DS100/RL100 short code or exact
+  name+proximity; 14 numeric ones were corrected in `tools/stations-latest.json` and `.sql`; 13 map to
+  non-numeric RS ids (e.g. `Z943`) and 28 have no RS match (documented, not invented). Three additional
+  nearby non-numeric name-variant candidates are listed for manual follow-up.
+- Added shared matching helpers in `tools/lib/railway-stations.ts`; updated `tools/crawl-db.ts` to
+  reconcile future StaDa crawls against the live RS list (id → RIL100 shortCode → exact name +
+  proximity, numeric-only storage); updated `tools/match-stations-de.ts` to use the shared matcher and
+  to skip alphanumeric ids for the integer column.
+- Added `tools/audit-station-identifiers.ts` (reproducible audit; supports `--json`) and documented
+  the remaining legacy limitation: `station_id_ger` is `integer`, so non-numeric RS ids need a future
+  schema migration (separate DB station number and RS id text column).

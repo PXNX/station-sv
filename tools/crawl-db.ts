@@ -1,6 +1,15 @@
 // crawler.ts
 export {};
 
+import {
+	buildRailwayStationIndex,
+	matchRailwayStation,
+	numericRailwayStationId,
+	pickMainRil100,
+	type RailwayStation,
+	type RailwayStationIndex
+} from './lib/railway-stations';
+
 type Availability = Record<string, { fromTime: string; toTime: string } | undefined>;
 
 interface DBStationResponse {
@@ -24,6 +33,7 @@ interface DBStationResponse {
 		}>;
 		ril100Identifiers?: Array<{
 			rilIdentifier: string;
+			isMain?: boolean;
 		}>;
 		szentrale?: {
 			number: string;
@@ -73,6 +83,8 @@ interface DBStationResponse {
 
 interface Station {
 	eva: number;
+	// Legacy column name `station_id_ger`; stores the numeric railway-stations.org
+	// station id used for photo/map lookups when it fits the integer column.
 	stationIdGER?: number;
 	name: string;
 	city: string;
@@ -100,6 +112,7 @@ class DBStationCrawler {
 	private clientId: string;
 	private apiKey: string;
 	private baseUrl = 'https://apis.deutschebahn.com/db-api-marketplace/apis';
+	private railwayStationsUrl = 'https://api.railway-stations.org/photoStationsByCountry/de';
 
 	constructor(clientId: string, apiKey: string) {
 		this.clientId = clientId;
@@ -123,6 +136,26 @@ class DBStationCrawler {
 		}
 
 		return await response.json();
+	}
+
+	private async fetchRailwayStationIndex(): Promise<RailwayStationIndex | null> {
+		console.log('Fetching station ids from Railway-Stations.org...');
+		try {
+			const response = await fetch(this.railwayStationsUrl, {
+				headers: { Accept: 'application/json' }
+			});
+			if (!response.ok) {
+				throw new Error(`Railway-Stations.org responded ${response.status}`);
+			}
+			const payload = (await response.json()) as { stations?: RailwayStation[] };
+			console.log(`✅ Fetched ${payload.stations?.length ?? 0} photo stations\n`);
+			return buildRailwayStationIndex(payload.stations ?? []);
+		} catch (error) {
+			console.warn(
+				`⚠️  Could not verify Railway-Stations.org ids: ${error instanceof Error ? error.message : String(error)}`
+			);
+			return null;
+		}
 	}
 
 	private formatOpeningHours(availability: Availability | undefined): string | undefined {
@@ -152,7 +185,10 @@ class DBStationCrawler {
 		});
 	}
 
-	private convertToStation(dbStation: DBStationResponse['result'][0]): Station | null {
+	private convertToStation(
+		dbStation: DBStationResponse['result'][0],
+		railwayIndex: RailwayStationIndex | null
+	): Station | null {
 		const mainEva = dbStation.evaNumbers.find((eva) => eva.isMain);
 		if (!mainEva) {
 			console.warn(`No main EVA for station ${dbStation.name}`);
@@ -161,8 +197,33 @@ class DBStationCrawler {
 
 		const [longitude, latitude] = mainEva.geographicCoordinates.coordinates;
 
-		// Try to get station ID from number field
-		const stationIdGER = dbStation.number;
+		// StaDa `number` is the DB station number and equals the Railway-Stations.org
+		// id for most stations. Reconcile against the live station list so photo and
+		// map lookups use the actual id where the two diverge.
+		const dbStationNumber = dbStation.number;
+		let stationIdGER = dbStationNumber;
+		if (railwayIndex) {
+			const match = matchRailwayStation(
+				{
+					name: dbStation.name,
+					latitude,
+					longitude,
+					dbStationNumber,
+					ril100: pickMainRil100(dbStation.ril100Identifiers)
+				},
+				railwayIndex
+			);
+			if (match) {
+				const numericId = numericRailwayStationId(match.station);
+				if (numericId !== null) {
+					stationIdGER = numericId;
+				} else if (match.method !== 'id') {
+					console.warn(
+						`Railway-Stations.org id ${match.station.id} for ${dbStation.name} is non-numeric; keeping DB station number ${dbStationNumber}`
+					);
+				}
+			}
+		}
 
 		// Check for 24/7 operation
 		const is24h =
@@ -336,10 +397,11 @@ class DBStationCrawler {
 		try {
 			const stationsData = await this.fetchAllStations();
 			console.log(`✅ Fetched ${stationsData.result.length} stations\n`);
+			const railwayIndex = await this.fetchRailwayStationIndex();
 
 			const stations: Station[] = [];
 			for (const dbStation of stationsData.result) {
-				const station = this.convertToStation(dbStation);
+				const station = this.convertToStation(dbStation, railwayIndex);
 				if (station) {
 					stations.push(station);
 				}

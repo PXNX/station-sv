@@ -2,6 +2,7 @@
 
 export interface Station {
 	eva: number;
+	/** Legacy name; numeric Railway-Stations.org station id for photo/map lookups. */
 	station_id_ger?: number | null;
 	name: string;
 	city?: string | null;

@@ -1,4 +1,11 @@
 #!/usr/bin/env bun
+import {
+	buildRailwayStationIndex,
+	matchRailwayStation,
+	numericRailwayStationId,
+	type RailwayStation
+} from './lib/railway-stations';
+
 interface BahnStation {
 	eva: number;
 	ds100: string;
@@ -10,16 +17,6 @@ interface BahnStation {
 	meta_evas: number[];
 	available_transports: string[];
 	number_of_events: number | null;
-}
-
-interface RailwayStation {
-	country: string;
-	id: string;
-	title: string;
-	lat: number;
-	lon: number;
-	photos: unknown[];
-	shortCode: string;
 }
 
 interface BahnStationsResponse {
@@ -35,6 +32,7 @@ interface RailwayStationsResponse {
 
 interface OutputStation {
 	eva: number;
+	// Railway-Stations.org station id (string per the API; may be alphanumeric).
 	stationIdGER: string | null;
 	name: string;
 	city: string | null;
@@ -75,20 +73,25 @@ function matchStations(
 	bahnStations: BahnStation[],
 	railwayStations: RailwayStation[]
 ): OutputStation[] {
-	const railwayMap = new Map<string, string>();
-	railwayStations.forEach((station) => {
-		if (station.shortCode) {
-			railwayMap.set(station.shortCode, station.id); // Keep as string
-		}
-	});
+	const railwayIndex = buildRailwayStationIndex(railwayStations);
 
 	console.log(`\nMatching ${bahnStations.length} stations from bahnvorhersage.de...`);
-	console.log(`Available ${railwayStations.length} photo stations with shortCode...`);
+	console.log(`Available ${railwayStations.length} photo stations...`);
 
 	let matchCount = 0;
 	const outputStations: OutputStation[] = bahnStations.map((station) => {
-		const stationIdGER = railwayMap.get(station.ds100);
-		if (stationIdGER !== undefined) {
+		// DS100/RL100 short code first, then exact normalised name + proximity.
+		const match = matchRailwayStation(
+			{
+				name: station.name,
+				latitude: station.lat,
+				longitude: station.lon,
+				ril100: station.ds100
+			},
+			railwayIndex
+		);
+		const stationIdGER = match?.station.id ?? null;
+		if (stationIdGER !== null) {
 			matchCount++;
 		}
 
@@ -98,7 +101,7 @@ function matchStations(
 
 		return {
 			eva: station.eva,
-			stationIdGER: stationIdGER ?? null,
+			stationIdGER,
 			name: station.name,
 			city: city,
 			country: 'de',
@@ -132,10 +135,18 @@ function matchStations(
 }
 
 function generateSQLInserts(stations: OutputStation[]): string {
-	// Filter out stations without German station ID
+	// The legacy `station_id_ger` column is an integer. Railway-Stations.org ids
+	// are strings and a few are alphanumeric (e.g. "Z943"), so only numeric ids
+	// can be inserted until the column is migrated to text.
 	const stationsWithGerID = stations.filter((s) => s.stationIdGER !== null);
+	const stationsWithNumericID = stationsWithGerID.filter(
+		(s) => s.stationIdGER !== null && numericRailwayStationId(s.stationIdGER) !== null
+	);
 	console.log(
-		`\nFiltering: ${stations.length - stationsWithGerID.length} stations without German station ID removed`
+		`\nFiltering: ${stations.length - stationsWithGerID.length} stations without Railway-Stations.org station ID removed`
+	);
+	console.log(
+		`Filtering: ${stationsWithGerID.length - stationsWithNumericID.length} stations with alphanumeric Railway-Stations.org ids skipped for the integer column`
 	);
 
 	// Final safety check: deduplicate by both EVA and stationIdGER
@@ -146,7 +157,7 @@ function generateSQLInserts(stations: OutputStation[]): string {
 	let duplicateEvaCount = 0;
 	let duplicateGerIdCount = 0;
 
-	stationsWithGerID.forEach((station) => {
+	stationsWithNumericID.forEach((station) => {
 		let shouldAdd = true;
 
 		// Check EVA uniqueness
@@ -221,7 +232,9 @@ async function main() {
 		if (matched.length > 0) {
 			console.log('\nExample matched stations:');
 			matched.forEach((s) => {
-				console.log(`  ${s.name} (EVA: ${s.eva}) → German Station ID: ${s.stationIdGER}`);
+				console.log(
+					`  ${s.name} (EVA: ${s.eva}) → Railway-Stations.org station ID: ${s.stationIdGER}`
+				);
 			});
 		}
 
@@ -230,7 +243,7 @@ async function main() {
 		console.log(`\n📊 Total stations: ${outputStations.length}`);
 		console.log(`✓ Unique EVA numbers: ${evaSet.size}`);
 		console.log(
-			`📸 With German Station ID: ${outputStations.filter((s) => s.stationIdGER !== null).length}`
+			`📸 With Railway-Stations.org station ID: ${outputStations.filter((s) => s.stationIdGER !== null).length}`
 		);
 
 		if (evaSet.size !== outputStations.length) {

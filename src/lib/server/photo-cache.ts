@@ -30,6 +30,8 @@ interface Entry {
 const cache = new Map<string, Entry>();
 const inflight = new Map<string, Promise<StationPhotoData | null>>();
 
+// `stationIdGer` is the Railway-Stations.org station id (stored in the legacy
+// `stations.station_id_ger` column; see docs/STATION_IDENTIFIERS.md).
 const cacheKey = (country: string, stationIdGer: number) =>
 	`${country.toLowerCase()}-${stationIdGer}`;
 

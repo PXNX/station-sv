@@ -18,7 +18,10 @@ export const stations = pgTable(
 	{
 		// Primary key: EVA number (European station identifier)
 		eva: integer('eva').primaryKey(),
-		// German station ID - used for railway-stations.org API photo lookups
+		// Legacy column name. Stores the numeric Railway-Stations.org station id
+		// used for photo/map lookups; for StaDa imports this usually equals the DB
+		// station number, but they diverge for some stations (see
+		// docs/STATION_IDENTIFIERS.md).
 		stationIdGER: integer('station_id_ger'),
 		name: varchar('name', { length: 255 }).notNull(),
 		city: varchar('city', { length: 255 }).notNull(),

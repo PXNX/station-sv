@@ -8,6 +8,8 @@ import { getStationPhotoData, type StationPhotoData } from '#lib/server/photo-ca
 import { mockMode } from '#lib/server/mock-mode';
 import { displayCity, normalizeCategory, normalizeCountry } from '#lib/features/stations/normalize';
 
+// Station-plan PDFs are served by DB station number (Bahnhofsnummer); the legacy
+// station_id_ger column stores that number for StaDa imports.
 function getStationPdfUrl(stationIdGer: number): string {
 	return `https://www.bahnhof.de/downloads/station-plans/${stationIdGer}.pdf`;
 }
