@@ -190,3 +190,25 @@ worktree no longer carries the pre-existing dirty state from point 6.
 - `tools/audit-station-identifiers.ts` (`bun run audit:stations`) reproduces the Railway-Stations.org
   id audit; the migration and validation tests cover the corrected data. Real-world amenity fields
   not present in StaDa/RS remain null by design (no invented data).
+
+## Deep research follow-up (subagents, 2026-12-30)
+
+Four parallel research batches completed (resumed after a runtime exit; OpenStation batch file survived
+a provider NUL-character error). Full synthesis: `docs/research/STATION_DATA_DEEP_RESEARCH.md`,
+batch findings under `docs/research/findings/`, normalized 66-event ledger in
+`docs/research/ledger.jsonl`, manual queue in `docs/research/manual-todo.md`, validator
+`python3 docs/research/check_research.py` (passes).
+
+Highest-impact newly proven pain points:
+- Fresh Drizzle migrations cannot seed the checked-in data (`category`/`price_category` missing;
+  `opening_hours varchar(100)` rejects 172/174 values); journal only tracks 0000.
+- Generated station SQL `ON CONFLICT` overwrites community-editable columns (including NULL);
+  PGlite proof.
+- Identifier split remains necessary: 13 Z ids + 3 candidates cannot fit integer `station_id_ger`;
+  14 corrected rows use RS id for DB station-plan PDF; all 41 exception stored ids return RS 404.
+- Edit/pending flow coerces unknown null booleans to false.
+- README/About credit OpenStation (not consumed) and omit StaDa CC BY 4.0 / Bahn-Vorhersage ODbL
+  attribution; UI labels overclaim public facilities as toilets and staff 24/7 as access 24/7.
+- OpenStation (CC0) is a strong EVA-keyed audit/enrichment source for category/price/accessibility/
+  toilets/platforms/lifts, but has no Wi-Fi/outlets/warm sleep/opening hours; db.info terms restrict
+  automated extraction; warm sleep/outlets/night toilets remain community-only.
