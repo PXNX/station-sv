@@ -16,6 +16,11 @@
 		"lint": "bun --smol lint --no-script",
 		"dev:mock": "MOCK_DB=1 bun --smol x vite dev --mode mock --host",
 		"test:watch": "bun --smol x vitest --config vitest.config.ts",
+		"validate:stations": "bun --smol tools/validate-station-data.ts",
+		"sync:stations": "bun --smol tools/sync-station-data.ts",
+		"audit:stations": "bun --smol tools/audit-station-identifiers.ts",
+		"check:sources": "bun --smol tools/check-station-sources.ts",
+		"apply:station-corrections": "bun --smol tools/apply-station-data-corrections.ts",
 		"ci": "bun --smol run check && bun --smol run lint && bun --smol run test && bun --smol run build"
 	},
 	"devDependencies": {

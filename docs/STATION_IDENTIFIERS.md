@@ -120,6 +120,13 @@ The other 25 stations have no Railway-Stations.org station within 3 km with a ma
 - `tools/lib/railway-stations.ts` holds the shared name/short-code normalisation, proximity matching and numeric-id check.
 - `tools/crawl-db.ts` now reconciles StaDa stations against the live Railway-Stations.org `de` list after fetching StaDa: id + location first, then StaDa RIL100/DS100 against RS `shortCode`, then exact title + location. If the matched RS id is non-numeric (or RS cannot be reached), it keeps the DB station number and logs a warning. This makes future crawls reproduce the 14 corrections without extra manual steps.
 - `tools/match-stations-de.ts` uses the same shared matcher (DS100/RL100 first, then exact name + proximity) and normalises short codes. Its legacy SQL output only includes numeric RS ids because `station_id_ger` is an integer; alphanumeric ids are logged and skipped.
-- `tools/audit-station-identifiers.ts` reproduces this audit: `bun tools/audit-station-identifiers.ts` (or `--json`).
+- `tools/audit-station-identifiers.ts` reproduces this audit: `bun run audit:stations` (or
+  `bun tools/audit-station-identifiers.ts --json`).
+- `tools/sync-station-data.ts` (`bun run sync:stations [-- --write]`) keeps `stations-latest.json`
+  canonical and `stations-latest.sql` in exact sync; `tools/validate-station-data.ts`
+  (`bun run validate:stations`) checks invariants, id uniqueness and sync offline.
+- `drizzle/0003_station_data_corrections.sql` is the idempotent database update for the existing
+  production rows (Wi-Fi notes, the 11 inferred `toilets_open_at_night` values and the 14 corrected
+  ids); apply with `bun run apply:station-corrections` when `DATABASE_URL` is available.
 - Schema limitation: `src/lib/server/schema.ts` defines `station_id_ger` as `integer`. The proper long-term fix is a migration separating the DB station number (`db_station_number integer`) from the Railway-Stations.org id (`railway_stations_id varchar/text`), then using the latter for photo/map lookups and the former for DB station-plan URLs/display. That migration was not applied here because production database access/migration execution is outside this environment and would require updating the app's types and UI labels.
 - `tools/stations.json` / `tools/stations.sql` are older snapshots from `match-stations-de.ts`; `tools/stations-latest.json` / `tools/stations-latest.sql` (StaDa) are the current source. Production needs a re-import/update to pick up the 14 corrected rows.

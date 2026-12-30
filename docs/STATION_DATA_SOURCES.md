@@ -86,6 +86,27 @@ Recorded so future passes do not retry dead/moved URLs blindly; results are date
 No blocked source was bypassed: DB API pages were read via Wayback when the portal was in
 maintenance; Mobilithek alternate downloads are official and credential-free.
 
+## Deterministic checks and maintenance scripts
+
+Run from the repository root:
+
+- `bun run validate:stations` (`tools/validate-station-data.ts`) — offline validation of
+  `tools/stations-latest.json` and `.sql`: unique EVA and Railway-Stations.org ids, category/price
+  ranges 1–7, German coordinate bounds, boolean/null field types, no `WIFIonICE` Wi-Fi note, no
+  inferred `toiletsOpenAtNight`, canonical JSON formatting, and exact JSON/SQL sync.
+- `bun run sync:stations -- --write` (`tools/sync-station-data.ts`) — deterministically rewrites the
+  canonical JSON and generated SQL from the same data; without `--write` it fails on drift.
+- `bun run audit:stations` (`tools/audit-station-identifiers.ts`) — live audit of all station ids
+  against the Railway-Stations.org `de` list and Bahn-Vorhersage short codes; supports `--json`.
+- `bun run check:sources` (`tools/check-station-sources.ts`) — dated HTTP checks for every source URL
+  in the source map below; reports maintenance as warnings and exits non-zero on dead/unreachable
+  sources; supports `--json` / `--markdown`.
+- `bun run apply:station-corrections` (`tools/apply-station-data-corrections.ts`, needs
+  `DATABASE_URL`) — applies the idempotent `drizzle/0003_station_data_corrections.sql` to an existing
+  database (Wi-Fi note, 11 inferred night-toilet flags, 14 corrected station ids).
+- The same invariants and the migration are covered by `test/tools/station-data.test.ts` and
+  `test/tools/station-corrections.test.ts` (run by `bun run test`).
+
 ## References
 
 1. [DB API Marketplace: StaDa](https://developers.deutschebahn.com/db-api-marketplace/apis/product/stada)

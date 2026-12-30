@@ -133,3 +133,60 @@ method patterns (dated checks, negative evidence, no invented data).
 - Added `tools/audit-station-identifiers.ts` (reproducible audit; supports `--json`) and documented
   the remaining legacy limitation: `station_id_ger` is `integer`, so non-numeric RS ids need a future
   schema migration (separate DB station number and RS id text column).
+
+## Follow-up pass (2026-12-30): deterministic fixes for the remaining pain points
+
+The remaining pain points were addressed by moving repeatable decisions into checked-in scripts and
+tests so future passes do not rely on ad-hoc one-off commands. The earlier pending workspace changes
+were committed in `8d18332` (including the missing AppHeader icon import fix) and pushed, so the
+worktree no longer carries the pre-existing dirty state from point 6.
+
+### 1. Web search availability — environment note
+
+- The native websearch provider is now configured on this host (`websearch: random`), replacing the
+  402 fallback path. Independently, `tools/check-station-sources.ts` checks source URLs directly over
+  HTTP, so source verification no longer depends on search snippets.
+
+### 3. No live StaDa credentials / production DB — deterministic DB update path
+
+- Added idempotent `drizzle/0003_station_data_corrections.sql` for the existing production rows:
+  fixes the 147 legacy Wi-Fi notes, clears the 11 inferred `toilets_open_at_night` values, and
+  corrects the 14 numeric station ids (guarded by old value + EVA).
+- Added `tools/apply-station-data-corrections.ts` (`bun run apply:station-corrections`, requires
+  `DATABASE_URL`) following the existing migration-apply pattern.
+- A PGlite test (`test/tools/station-corrections.test.ts`) applies the migration twice and verifies
+  idempotency and all affected rows. Credentials themselves are still not available in this
+  environment; the migration remains for the deployment/DB step.
+
+### 5. "Correct" underspecified fields — explicit invariants
+
+- `tools/validate-station-data.ts` (`bun run validate:stations`) encodes the deterministic rules:
+  unique EVA and `stationIdGER`, category/price 1–7, German coordinate bounds, boolean/null field
+  types, no `WIFIonICE` note, no machine-inferred `toiletsOpenAtNight`, canonical JSON and exact
+  JSON/SQL sync.
+- `test/tools/station-data.test.ts` validates the real checked-in data (5,409 stations) and
+  negative fixtures, so violations fail `bun run test`/`bun run ci`.
+
+### 6. Dirty worktree — committed and guarded workflow
+
+- All previously pending workspace changes were committed (`8d18332`) and pushed; only local
+  `.spannercg/` / `spannercg.json` tool artifacts remain untracked by design.
+- The canonical sync + validation scripts make it safe to re-run imports/formatting without
+  reintroducing large one-off formatting diffs.
+
+### 7. Data-file formatting churn — canonical sync script
+
+- Extracted the SQL generator into `tools/lib/station-sql.ts`; `tools/crawl-db.ts` now uses it too.
+- `tools/sync-station-data.ts` (`bun run sync:stations [-- --write]`) writes canonical JSON
+  (`JSON.stringify(..., null, 2) + newline`) and regenerates the SQL from the same data; without
+  `--write` it exits non-zero and reports the first differing line. `tools/validate-station-data.ts`
+  also fails on any JSON or SQL drift.
+
+### 8. Evidence limits — reproducible evidence instead of prose only
+
+- `tools/check-station-sources.ts` (`bun run check:sources`) re-checks all documented source URLs with
+  a dated status/markdown/JSON report; it treats gateway maintenance as a warning and fails only on
+  dead/unreachable sources.
+- `tools/audit-station-identifiers.ts` (`bun run audit:stations`) reproduces the Railway-Stations.org
+  id audit; the migration and validation tests cover the corrected data. Real-world amenity fields
+  not present in StaDa/RS remain null by design (no invented data).
