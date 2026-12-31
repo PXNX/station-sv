@@ -16,7 +16,7 @@ export type Tone =
 
 /** Raised surface — cards, dialogs, anything sitting on the page background. */
 export const SURFACE_PANEL =
-	'rounded-2xl border border-white/10 bg-slate-900/70 shadow-xl shadow-black/25';
+	'rounded-2xl border border-white/10 bg-ink-900/70 shadow-xl shadow-black/25';
 
 /** Recessed surface — nested blocks inside a panel. */
 export const SURFACE_INSET = 'rounded-xl border border-white/8 bg-white/[0.035]';
@@ -27,7 +27,7 @@ export const SURFACE_INTERACTIVE =
 
 /** Shared look for daisyUI inputs and textareas. */
 const FIELD_CLASS =
-	'w-full rounded-xl border border-white/12 bg-ink-950/60 px-4 py-3 text-white placeholder-white/35 transition-colors outline-none focus:border-signal-400/70 focus:bg-ink-950/80 focus:ring-2 focus:ring-signal-400/25 disabled:cursor-not-allowed disabled:opacity-60';
+	'w-full rounded-xl border border-white/12 bg-ink-950/55 px-4 py-3 text-white placeholder-white/35 transition-colors outline-none focus:border-signal-400/70 focus:bg-ink-950/80 focus:ring-2 focus:ring-signal-400/25 disabled:cursor-not-allowed disabled:opacity-60';
 
 /** Text inputs and selects. */
 export const INPUT_CLASS = `input ${FIELD_CLASS}`;
@@ -59,7 +59,7 @@ export const BUTTON_SIZES = {
 } as const;
 
 export const ICON_BUTTON_BASE =
-	'btn btn-square btn-ghost size-10 shrink-0 rounded-xl border border-white/12 bg-white/[0.06] text-white/80 transition-colors hover:border-white/25 hover:bg-white/[0.12] hover:text-white disabled:cursor-not-allowed disabled:opacity-50';
+	'btn btn-square btn-ghost size-11 shrink-0 rounded-xl border border-white/12 bg-white/[0.06] text-white/80 transition-colors hover:border-white/25 hover:bg-white/[0.12] hover:text-white disabled:cursor-not-allowed disabled:opacity-50';
 
 export const BADGE_TONE: Record<Tone, string> = {
 	neutral: 'border-white/15 bg-white/[0.07] text-white/70',

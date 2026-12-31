@@ -1,4 +1,4 @@
-<!-- src/lib/components/StationAmenities.svelte -->
+<!-- src/lib/components/station/StationAmenities.svelte -->
 <script lang="ts">
 	import FluentEmojiBed from '~icons/fluent-emoji/bed';
 	import FluentEmojiHighVoltage from '~icons/fluent-emoji/high-voltage';
@@ -91,10 +91,10 @@
 	}
 </script>
 
-<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
 	{#each groups as group (group.title)}
 		<div
-			class="rounded-2xl border border-white/10 bg-slate-900/60 p-4 transition duration-[250ms] hover:-translate-y-0.5 hover:border-white/20"
+			class="bg-ink-900/60 flex flex-col rounded-2xl border border-white/10 p-4 transition duration-[250ms] hover:-translate-y-0.5 hover:border-white/20"
 		>
 			<div class="flex items-center gap-3">
 				<span class="grid size-10 shrink-0 place-items-center rounded-xl {group.tint}">
@@ -103,13 +103,13 @@
 				<h3 class="text-sm font-bold text-white">{group.title}</h3>
 			</div>
 
-			<div class="mt-4 space-y-2">
+			<div class="mt-4 space-y-2.5">
 				{#each group.rows as row (row.label)}
 					{@const state = stateOf(row.invert && row.value != null ? !row.value : row.value)}
-					<div class="flex items-center gap-2 text-xs">
-						<span class="size-1.5 shrink-0 rounded-full {state.dot}"></span>
-						<span class="text-white/55">{row.label}</span>
-						<span class="ml-auto font-semibold {state.text}">
+					<div class="flex items-start gap-2 text-xs">
+						<span class="mt-1 size-1.5 shrink-0 rounded-full {state.dot}"></span>
+						<span class="min-w-0 text-white/55">{row.label}</span>
+						<span class="ml-auto shrink-0 text-right font-semibold {state.text}">
 							{row.value == null
 								? state.label
 								: row.value

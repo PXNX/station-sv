@@ -15,6 +15,7 @@
 	import CheckboxField from '#lib/components/ui/CheckboxField.svelte';
 	import ConfirmDialog from '#lib/components/ui/ConfirmDialog.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
+	import BackButton from '#lib/components/shell/BackButton.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import type { ActionData, PageData } from './$types';
 
@@ -134,13 +135,15 @@
 </svelte:head>
 
 <div class="animate-fade-up mx-auto max-w-5xl">
-	<Button variant="ghost" size="sm" onclick={goBack} class="mb-4 -ml-2">← Back to station</Button>
+	<BackButton onclick={goBack} label="Back to station" class="mb-5" />
 
 	<PageHeader
 		title="Edit station details"
 		icon={FluentEmojiInformation}
 		eyebrow={data.isAdmin ? 'Administrator' : 'Community contribution'}
-		description="{station.name} · EVA {station.eva}"
+		description="{station.name} · EVA {station.eva}. {data.isAdmin
+			? 'Changes are applied immediately.'
+			: 'Changes are reviewed before they go live.'}"
 	/>
 
 	{#if actionData?.error}
@@ -163,6 +166,9 @@
 		class="grid gap-4 lg:grid-cols-2"
 	>
 		<Card title="Sleeping" icon={FluentEmojiBed}>
+			<p class="mb-4 text-xs leading-relaxed text-white/45">
+				Is there a warm, sheltered place to wait or rest?
+			</p>
 			<div class="space-y-4">
 				<CheckboxField
 					name="has_warm_sleep"
@@ -180,6 +186,9 @@
 		</Card>
 
 		<Card title="Power outlets" icon={FluentEmojiHighVoltage}>
+			<p class="mb-4 text-xs leading-relaxed text-white/45">
+				Where can travellers charge a phone, laptop or power bank?
+			</p>
 			<div class="space-y-4">
 				<CheckboxField
 					name="has_outlets"
@@ -197,6 +206,9 @@
 		</Card>
 
 		<Card title="Toilets" icon={FluentEmojiToilet}>
+			<p class="mb-4 text-xs leading-relaxed text-white/45">
+				Are public toilets available, and can you use them at night?
+			</p>
 			<div class="space-y-4">
 				<CheckboxField
 					name="has_toilets"
@@ -221,6 +233,9 @@
 		</Card>
 
 		<Card title="Opening hours" icon={FluentEmojiThreeOClock}>
+			<p class="mb-4 text-xs leading-relaxed text-white/45">
+				Only mark 24/7 if you know the station itself stays open around the clock.
+			</p>
 			<div class="space-y-4">
 				<CheckboxField name="is_open_24h" label="Open 24/7" bind:checked={form.is_open_24h} />
 				<TextField
@@ -233,6 +248,9 @@
 		</Card>
 
 		<Card title="WiFi" icon={FluentEmojiSatelliteAntenna}>
+			<p class="mb-4 text-xs leading-relaxed text-white/45">
+				Is there a hotspot? Note the network name, limits or where it works best.
+			</p>
 			<div class="space-y-4">
 				<CheckboxField name="has_wifi" label="WiFi available" bind:checked={form.has_wifi} />
 				{#if form.has_wifi}
@@ -252,7 +270,10 @@
 			</div>
 		</Card>
 
-		<Card title="Anything else" icon={FluentEmojiInformation}>
+		<Card title="Anything else" icon={FluentEmojiInformation} class="lg:col-span-2">
+			<p class="mb-4 text-xs leading-relaxed text-white/45">
+				Anything else a traveller should know — entrances, quiet spots, lockers or nearby services.
+			</p>
 			<TextField
 				label="Additional information"
 				name="additional_info"
@@ -263,19 +284,26 @@
 		</Card>
 
 		<div
-			class="bg-ink-950/90 z-10 flex flex-col gap-3 rounded-2xl border border-white/10 px-4 py-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between lg:sticky lg:bottom-0 lg:col-span-2"
+			class="bg-ink-950/90 z-10 flex flex-col gap-3 rounded-2xl border border-white/12 p-4 shadow-2xl shadow-black/30 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between lg:sticky lg:bottom-4 lg:col-span-2"
 		>
-			<p class="text-xs text-white/55">
+			<div class="flex items-center gap-2.5 text-xs text-white/55">
+				<span
+					class="size-2 shrink-0 rounded-full {hasChanges ? 'bg-signal-400' : 'bg-white/25'}"
+					aria-hidden="true"
+				></span>
 				{hasChanges ? 'You have unsaved changes.' : 'No changes yet.'}
-			</p>
-			<Button
-				type="button"
-				onclick={initiateSubmit}
-				loading={isSubmitting}
-				disabled={!hasChanges || hasSubmitted}
-			>
-				{buttonText}
-			</Button>
+			</div>
+			<div class="flex flex-wrap gap-2">
+				<Button variant="ghost" size="sm" onclick={goBack}>Cancel</Button>
+				<Button
+					type="button"
+					onclick={initiateSubmit}
+					loading={isSubmitting}
+					disabled={!hasChanges || hasSubmitted}
+				>
+					{buttonText}
+				</Button>
+			</div>
 		</div>
 	</form>
 </div>

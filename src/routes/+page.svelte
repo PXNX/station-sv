@@ -13,10 +13,7 @@
 	import FluentList24Regular from '~icons/fluent/list-24-regular';
 	import FluentMap24Regular from '~icons/fluent/map-24-regular';
 	import FluentCloudOffline24Regular from '~icons/fluent/cloud-offline-24-regular';
-	import FluentHeart24Regular from '~icons/fluent/heart-24-regular';
-	import FluentHistory24Regular from '~icons/fluent/history-24-regular';
-	import FluentInfo24Regular from '~icons/fluent/info-24-regular';
-	import FluentShield24Regular from '~icons/fluent/shield-24-regular';
+	import FluentCheckmarkCircle24Regular from '~icons/fluent/checkmark-circle-24-regular';
 	import FluentEmojiFaceWithRaisedEyebrow from '~icons/fluent-emoji/face-with-raised-eyebrow';
 	import FluentEmojiStation from '~icons/fluent-emoji/station';
 	import type { PageData } from './$types';
@@ -29,9 +26,7 @@
 	import { network } from '#lib/features/network/online.svelte';
 	import { INPUT_CLASS } from '#lib/design/tokens';
 	import Button from '#lib/components/ui/Button.svelte';
-	import Card from '#lib/components/ui/Card.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
-	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import Spinner from '#lib/components/ui/Spinner.svelte';
 
 	interface Props {
@@ -40,34 +35,14 @@
 
 	let { data }: Props = $props();
 
-	// The shell has no mobile navigation; these are the important destinations,
-	// linked right from the landing page.
-	const quickLinks = [
-		{
-			href: '/favorites' as const,
-			label: 'Favorites',
-			description: 'Saved stations',
-			icon: FluentHeart24Regular
-		},
-		{
-			href: '/changelog' as const,
-			label: 'Changelog',
-			description: 'What is new',
-			icon: FluentHistory24Regular
-		},
-		{
-			href: '/about' as const,
-			label: 'About',
-			description: 'Data sources',
-			icon: FluentInfo24Regular
-		},
-		{
-			href: '/privacy-policy' as const,
-			label: 'Privacy',
-			description: 'What is stored',
-			icon: FluentShield24Regular
-		}
-	];
+	const amenityNotes: Record<string, string> = {
+		open24h: 'A place to stay when everything else closes.',
+		warmSleep: 'A warm waiting room or sheltered corner.',
+		outlets: 'Power for a phone, laptop or power bank.',
+		toilets: 'A usable toilet before the next leg.',
+		toiletsAtNight: 'Toilets that stay open through the night.',
+		wifi: 'A reported hotspot for getting online.'
+	};
 
 	const RECENT_KEY = 'station_recent_searches';
 	const FILTER_KEY = 'station_search_filters';
@@ -346,270 +321,388 @@
 	/>
 </svelte:head>
 
-<PageHeader
-	title="Where are you heading?"
-	icon={FluentEmojiStation}
-	description="Find stations with the amenities you need."
-/>
-
-<Card class="mb-6 overflow-visible" padding="lg">
-	<form method="GET" action={resolve('/')} onsubmit={onSubmit} class="space-y-6">
-		<div class="relative" onfocusout={onFocusOut}>
-			<div class="relative">
-				<FluentSearch24Regular
-					class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-white/35"
-				/>
-				<input
-					id="station-name"
-					type="text"
-					name="name"
-					placeholder="Search a station, city or region…"
-					class="{INPUT_CLASS} py-4 pr-12 pl-12 text-base"
-					bind:value={query}
-					oninput={onInput}
-					onkeydown={onSearchKeydown}
-					onfocus={() => suggestions.length > 0 && (showSuggestions = true)}
-					autocomplete="off"
-					aria-label="Station or city"
-					role="combobox"
-					aria-expanded={showSuggestions && suggestions.length > 0}
-					aria-controls={showSuggestions && suggestions.length > 0
-						? 'station-suggestions'
-						: undefined}
-					aria-autocomplete="list"
-					aria-activedescendant={activeSuggestion >= 0
-						? `station-suggestion-${activeSuggestion}`
-						: undefined}
-				/>
-				{#if searching}
-					<Spinner size="sm" class="absolute top-1/2 right-4 -translate-y-1/2" />
-				{/if}
-			</div>
-
-			{#if showSuggestions && suggestions.length > 0}
-				<ul
-					id="station-suggestions"
-					class="menu animate-pop bg-ink-800/95 absolute z-50 mt-2 max-h-64 w-full flex-nowrap overflow-y-auto rounded-2xl border border-white/12 p-1.5 shadow-2xl shadow-black/50 backdrop-blur-xl"
-					role="listbox"
-					aria-label="Station suggestions"
-				>
-					{#each suggestions as suggestion, index (suggestion.id || suggestion.name)}
-						<li role="none">
-							<button
-								id="station-suggestion-{index}"
-								type="button"
-								role="option"
-								aria-selected={index === activeSuggestion}
-								class={index === activeSuggestion ? 'menu-active' : ''}
-								onclick={() => selectSuggestion(suggestion)}
-							>
-								<FluentLocation24Regular class="text-signal-300 size-4 shrink-0" />
-								<span class="min-w-0 grow truncate text-sm font-medium">
-									{suggestion.name}
-								</span>
-							</button>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</div>
-
-		<fieldset>
-			<legend class="mb-3 flex items-center gap-2 text-sm font-semibold text-white/80">
-				<FluentFilter24Regular class="text-signal-300 size-4" />
-				Must have
-				{#if activeFilterCount > 0}
-					<span class="bg-signal-400/15 text-signal-300 rounded-full px-2 py-0.5 text-xs">
-						{activeFilterCount}
-					</span>
-				{/if}
-			</legend>
-			<div class="flex flex-wrap gap-2">
-				{#each AMENITIES as amenity (amenity.key)}
-					<label
-						class="group inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-all duration-200 select-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal-400 active:scale-95 {filters[
-							amenity.key
-						]
-							? 'border-signal-400/50 bg-signal-400/15 text-signal-200 shadow-signal-500/10 shadow-sm'
-							: 'border-white/12 bg-white/[0.04] text-white/60 hover:border-white/25 hover:text-white'}"
-					>
-						<input
-							type="checkbox"
-							name={amenity.key}
-							value="true"
-							class="sr-only"
-							bind:checked={filters[amenity.key]}
-						/>
-						<amenity.icon class="size-4" />
-						{amenity.label}
-					</label>
-				{/each}
-				{#if activeFilterCount > 0}
-					<button
-						type="button"
-						onclick={clearFilters}
-						class="rounded-full px-3 py-2 text-sm font-medium text-white/60 transition-colors hover:text-white"
-					>
-						Clear filters
-					</button>
-				{/if}
-			</div>
-		</fieldset>
-
-		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-			<p class="text-xs text-white/55">2+ characters · filters narrow the results</p>
-			<Button type="submit" loading={searching} disabled={query.trim().length < 2}>
-				Search stations
-				<FluentArrowRight24Regular class="size-4" />
-			</Button>
-		</div>
-	</form>
-</Card>
-
-{#if !hasSearched}
-	<nav class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Explore Station Atlas">
-		{#each quickLinks as link (link.href)}
-			<a
-				href={resolve(link.href)}
-				class="group flex flex-col gap-0.5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-white/25 hover:bg-white/[0.07]"
+<div class="animate-fade-up">
+	<section
+		class="bg-ink-900/65 relative overflow-hidden rounded-3xl border border-white/10 p-5 shadow-2xl shadow-black/25 sm:p-8 lg:p-10"
+	>
+		<div
+			class="pointer-events-none absolute inset-0 bg-[radial-gradient(45rem_22rem_at_85%_-10%,rgba(251,191,36,0.16),transparent_65%),radial-gradient(32rem_22rem_at_0%_100%,rgba(45,212,191,0.10),transparent_65%)]"
+			aria-hidden="true"
+		></div>
+		<div
+			class="pointer-events-none absolute -top-24 right-10 size-72 rounded-full border border-white/6"
+			aria-hidden="true"
+		></div>
+		<div
+			class="pointer-events-none absolute -top-14 right-24 size-44 rounded-full border border-white/8"
+			aria-hidden="true"
+		></div>
+		<div class="relative max-w-3xl">
+			<p
+				class="bg-signal-400/10 border-signal-400/25 text-signal-300 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-bold tracking-[0.16em] uppercase"
 			>
-				<link.icon
-					class="text-signal-300 group-hover:text-signal-200 mb-1.5 size-5 transition-colors"
-				/>
-				<span class="text-sm font-semibold text-white">{link.label}</span>
-				<span class="text-xs text-white/55">{link.description}</span>
-			</a>
-		{/each}
-	</nav>
+				<FluentEmojiStation class="size-4" />
+				Station finder
+			</p>
+			<h1 class="mt-4 text-2xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+				Find the right station for the moment.
+			</h1>
+			<p class="mt-2 max-w-2xl text-sm leading-relaxed text-white/60 sm:mt-3 sm:text-base">
+				Search by station or city, then narrow down with the things that matter: somewhere warm to
+				wait, a power socket, a toilet, or a Wi-Fi signal.
+			</p>
+			<ul class="mt-4 hidden flex-wrap gap-x-5 gap-y-2 text-xs text-white/55 sm:flex">
+				<li class="inline-flex items-center gap-1.5">
+					<FluentCheckmarkCircle24Regular class="text-rail-300 size-4" />
+					Community maintained
+				</li>
+				<li class="inline-flex items-center gap-1.5">
+					<FluentCheckmarkCircle24Regular class="text-rail-300 size-4" />
+					Built on open data
+				</li>
+				<li class="inline-flex items-center gap-1.5">
+					<FluentCheckmarkCircle24Regular class="text-rail-300 size-4" />
+					Favorites work offline
+				</li>
+			</ul>
+		</div>
+	</section>
 
-	{#if recentStations.length > 0}
-		<section class="mb-6">
-			<h2 class="eyebrow mb-3">Recently viewed</h2>
-			<div class="stagger grid gap-3 xl:grid-cols-2">
-				{#each recentStations.slice(0, 4) as station (station.eva)}
-					<StationCard {station} />
-				{/each}
-			</div>
-		</section>
-	{/if}
-	{#if recent.length > 0}
-		<Card padding="lg">
-			<h2 class="eyebrow mb-3">Recent searches</h2>
-			<div class="flex flex-wrap gap-2">
-				{#each recent as term (term)}
-					<button
-						type="button"
-						onclick={() => runSearch(term)}
-						class="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-sm text-white/60 transition-colors hover:text-white"
+	<div
+		class="mt-6 grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[21rem_minmax(0,1fr)]"
+	>
+		<aside class="min-w-0 space-y-4 lg:sticky lg:top-6">
+			<form
+				method="GET"
+				action={resolve('/')}
+				onsubmit={onSubmit}
+				class="bg-ink-900/70 space-y-5 rounded-2xl border border-white/10 p-4 shadow-xl shadow-black/20 sm:p-5"
+			>
+				<div class="relative" onfocusout={onFocusOut}>
+					<label
+						for="station-name"
+						class="mb-2 flex items-center gap-2 text-sm font-semibold text-white/85"
 					>
-						<FluentSearch24Regular class="size-3.5" />
-						{term}
-					</button>
-				{/each}
-			</div>
-		</Card>
-	{/if}
-{:else if results.length > 0}
-	<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-		<p class="text-sm text-white/60">
-			<span class="text-lg font-bold text-white">{results.length}</span>
-			{results.length === 1 ? 'station' : 'stations'} for
-			<span class="font-semibold text-white">“{effectiveQuery}”</span>
-			{#if offlineMode}<span class="text-signal-300">· offline results</span>{/if}
-		</p>
+						<FluentSearch24Regular class="text-signal-300 size-4" />
+						Station or city
+					</label>
+					<div class="relative">
+						<input
+							id="station-name"
+							type="text"
+							name="name"
+							placeholder="Search a station, city or region…"
+							class="{INPUT_CLASS} py-3.5 pr-11 pl-4 text-base"
+							bind:value={query}
+							oninput={onInput}
+							onkeydown={onSearchKeydown}
+							onfocus={() => suggestions.length > 0 && (showSuggestions = true)}
+							autocomplete="off"
+							aria-label="Station or city"
+							role="combobox"
+							aria-expanded={showSuggestions && suggestions.length > 0}
+							aria-controls={showSuggestions && suggestions.length > 0
+								? 'station-suggestions'
+								: undefined}
+							aria-autocomplete="list"
+							aria-activedescendant={activeSuggestion >= 0
+								? `station-suggestion-${activeSuggestion}`
+								: undefined}
+						/>
+						{#if searching}
+							<Spinner size="sm" class="absolute top-1/2 right-4 -translate-y-1/2" />
+						{/if}
+					</div>
 
-		<div class="flex items-center gap-2">
-			<div class="join">
-				<button
-					type="button"
-					onclick={() => (view = 'list')}
-					aria-label="List view"
-					aria-pressed={view === 'list'}
-					class="btn btn-sm join-item {view === 'list' ? 'btn-active' : 'btn-ghost'}"
-				>
-					<FluentList24Regular class="size-4" />
-				</button>
-				<button
-					type="button"
-					onclick={showMap}
-					aria-label="Map view"
-					aria-pressed={view === 'map'}
-					class="btn btn-sm join-item {view === 'map' ? 'btn-active' : 'btn-ghost'}"
-				>
-					<FluentMap24Regular class="size-4" />
-				</button>
-			</div>
-
-			<details bind:this={sortMenu} class="dropdown dropdown-end">
-				<summary class="btn btn-ghost btn-sm gap-2" aria-label="Sort results">
-					<FluentArrowSort24Regular class="size-4" />
-					<span class="hidden sm:inline">{sort === 'relevance' ? 'Best match' : 'Name A–Z'}</span>
-				</summary>
-				<ul
-					class="menu dropdown-content bg-ink-800 rounded-box z-50 mt-1 w-44 border border-white/10 p-1.5 shadow-xl"
-				>
-					<li>
-						<button
-							type="button"
-							class:menu-active={sort === 'relevance'}
-							onclick={() => chooseSort('relevance')}
+					{#if showSuggestions && suggestions.length > 0}
+						<ul
+							id="station-suggestions"
+							class="menu animate-pop bg-ink-800/95 absolute z-50 mt-2 max-h-64 w-full flex-nowrap overflow-y-auto rounded-2xl border border-white/12 p-1.5 shadow-2xl shadow-black/50 backdrop-blur-xl"
+							role="listbox"
+							aria-label="Station suggestions"
 						>
-							Best match
-						</button>
-					</li>
-					<li>
-						<button
-							type="button"
-							class:menu-active={sort === 'name'}
-							onclick={() => chooseSort('name')}
-						>
-							Name A–Z
-						</button>
-					</li>
-				</ul>
-			</details>
-		</div>
-	</div>
-
-	{#if view === 'list'}
-		<div class="stagger grid gap-3 xl:grid-cols-2">
-			{#each results as station, index (station.eva)}
-				<StationCard {station} eager={index === 0} />
-			{/each}
-		</div>
-	{:else}
-		<div class="animate-fade-up">
-			{#if MapView}
-				<MapView stations={results} />
-			{:else}
-				<div
-					class="flex h-80 items-center justify-center rounded-2xl border border-white/10 bg-slate-900/60"
-				>
-					<Spinner />
+							{#each suggestions as suggestion, index (suggestion.id || suggestion.name)}
+								<li role="none">
+									<button
+										id="station-suggestion-{index}"
+										type="button"
+										role="option"
+										aria-selected={index === activeSuggestion}
+										class={index === activeSuggestion ? 'menu-active' : ''}
+										onclick={() => selectSuggestion(suggestion)}
+									>
+										<FluentLocation24Regular class="text-signal-300 size-4 shrink-0" />
+										<span class="min-w-0 grow truncate text-sm font-medium">
+											{suggestion.name}
+										</span>
+									</button>
+								</li>
+							{/each}
+						</ul>
+					{/if}
 				</div>
+
+				<fieldset class="min-w-0">
+					<legend class="mb-3 flex items-center gap-2 text-sm font-semibold text-white/85">
+						<FluentFilter24Regular class="text-signal-300 size-4" />
+						Must have
+						{#if activeFilterCount > 0}
+							<span
+								class="bg-signal-400/15 text-signal-300 rounded-full px-2 py-0.5 text-[11px] font-bold"
+							>
+								{activeFilterCount}
+							</span>
+						{/if}
+					</legend>
+					<div class="grid grid-cols-2 gap-2">
+						{#each AMENITIES as amenity (amenity.key)}
+							<label
+								class="group inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-2 text-xs font-medium transition-all duration-200 select-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal-400 active:scale-[0.98] {filters[
+									amenity.key
+								]
+									? 'border-signal-400/50 bg-signal-400/15 text-signal-200 shadow-sm'
+									: 'border-white/10 bg-white/[0.035] text-white/65 hover:border-white/25 hover:text-white'}"
+							>
+								<input
+									type="checkbox"
+									name={amenity.key}
+									value="true"
+									class="sr-only"
+									bind:checked={filters[amenity.key]}
+								/>
+								<span
+									class="grid size-7 shrink-0 place-items-center rounded-lg transition-colors {filters[
+										amenity.key
+									]
+										? 'bg-signal-400/15'
+										: 'bg-white/[0.05]'}"
+								>
+									<amenity.icon class="size-4" />
+								</span>
+								<span class="min-w-0 leading-tight">{amenity.label}</span>
+							</label>
+						{/each}
+					</div>
+					{#if activeFilterCount > 0}
+						<button
+							type="button"
+							onclick={clearFilters}
+							class="mt-3 inline-flex min-h-8 items-center rounded-lg px-2 text-xs font-semibold text-white/60 transition-colors hover:bg-white/[0.05] hover:text-white"
+						>
+							Clear filters
+						</button>
+					{/if}
+				</fieldset>
+
+				<div class="space-y-3 border-t border-white/8 pt-4">
+					<p class="text-xs leading-relaxed text-white/45">
+						Type 2+ characters. Filters apply to the results.
+					</p>
+					<Button type="submit" loading={searching} disabled={query.trim().length < 2} block>
+						Search stations
+						<FluentArrowRight24Regular class="size-4" />
+					</Button>
+				</div>
+			</form>
+
+			{#if recent.length > 0}
+				<section class="bg-ink-900/55 rounded-2xl border border-white/10 p-4">
+					<h2 class="eyebrow mb-3">Recent searches</h2>
+					<div class="flex flex-wrap gap-2">
+						{#each recent as term (term)}
+							<button
+								type="button"
+								onclick={() => runSearch(term)}
+								class="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-white/65 transition-colors hover:border-white/20 hover:text-white"
+							>
+								<FluentSearch24Regular class="size-3.5" />
+								{term}
+							</button>
+						{/each}
+					</div>
+				</section>
 			{/if}
-		</div>
-	{/if}
-{:else if data.searchFailed}
-	<EmptyState
-		icon={FluentCloudOffline24Regular}
-		title="Search is unavailable"
-		description="The station database could not be reached. Try again in a moment."
-	>
-		<Button onclick={() => invalidateAll()}>Try again</Button>
-	</EmptyState>
-{:else}
-	<EmptyState
-		icon={offlineMode ? FluentCloudOffline24Regular : FluentEmojiFaceWithRaisedEyebrow}
-		title={offlineMode ? 'Nothing cached for that' : 'No stations found'}
-		description={offlineMode
-			? 'Offline search only covers stations you have already opened.'
-			: activeFilterCount > 0
-				? 'Try removing a filter.'
-				: 'Try another spelling or a nearby city.'}
-	>
-		{#if activeFilterCount > 0}
-			<Button variant="secondary" onclick={clearFilters}>Clear filters</Button>
-		{/if}
-	</EmptyState>
-{/if}
+		</aside>
+
+		<section class="min-w-0" aria-label={hasSearched ? 'Search results' : 'Explore Station Atlas'}>
+			{#if !hasSearched}
+				<div class="space-y-6">
+					{#if recentStations.length > 0}
+						<section>
+							<div class="mb-3">
+								<p class="eyebrow mb-1">Pick up where you left off</p>
+								<h2 class="text-xl font-bold text-white">Recently viewed</h2>
+							</div>
+							<div class="stagger grid gap-3 2xl:grid-cols-2">
+								{#each recentStations.slice(0, 4) as station (station.eva)}
+									<StationCard {station} />
+								{/each}
+							</div>
+						</section>
+					{:else}
+						<section class="bg-ink-900/55 rounded-2xl border border-white/10 p-6 sm:p-7">
+							<p class="eyebrow mb-2">A quick start</p>
+							<h2 class="text-2xl font-bold tracking-tight text-white">
+								Three steps to a calmer journey
+							</h2>
+							<div class="mt-6 grid gap-4 sm:grid-cols-3">
+								<div class="rounded-xl border border-white/8 bg-white/[0.03] p-4">
+									<span class="text-signal-300/80 font-mono text-xs font-bold">01</span>
+									<h3 class="mt-2 text-sm font-bold text-white">Search a place</h3>
+									<p class="mt-1 text-xs leading-relaxed text-white/50">
+										Type a station, city or region in the search box.
+									</p>
+								</div>
+								<div class="rounded-xl border border-white/8 bg-white/[0.03] p-4">
+									<span class="text-signal-300/80 font-mono text-xs font-bold">02</span>
+									<h3 class="mt-2 text-sm font-bold text-white">Filter the essentials</h3>
+									<p class="mt-1 text-xs leading-relaxed text-white/50">
+										Pick must-haves like warm sleep, outlets, toilets or Wi-Fi.
+									</p>
+								</div>
+								<div class="rounded-xl border border-white/8 bg-white/[0.03] p-4">
+									<span class="text-signal-300/80 font-mono text-xs font-bold">03</span>
+									<h3 class="mt-2 text-sm font-bold text-white">Save the useful ones</h3>
+									<p class="mt-1 text-xs leading-relaxed text-white/50">
+										Tap the heart to keep stations in your offline shortlist.
+									</p>
+								</div>
+							</div>
+						</section>
+					{/if}
+
+					<section>
+						<div class="mb-3">
+							<p class="eyebrow mb-1">What you can filter for</p>
+							<h2 class="text-xl font-bold text-white">Small things that change a trip</h2>
+						</div>
+						<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+							{#each AMENITIES as amenity (amenity.key)}
+								<div class="bg-ink-900/50 rounded-2xl border border-white/10 p-4">
+									<div class="flex items-center gap-3">
+										<span
+											class="grid size-9 shrink-0 place-items-center rounded-xl bg-white/[0.05]"
+										>
+											<amenity.icon class="size-5" />
+										</span>
+										<h3 class="text-sm font-bold text-white">{amenity.label}</h3>
+									</div>
+									<p class="mt-2 text-xs leading-relaxed text-white/50">
+										{amenityNotes[amenity.key]}
+									</p>
+								</div>
+							{/each}
+						</div>
+					</section>
+				</div>
+			{:else if results.length > 0}
+				<div
+					class="bg-ink-900/60 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 px-4 py-3"
+				>
+					<p class="text-sm text-white/60">
+						<span class="text-lg font-bold text-white">{results.length}</span>
+						{results.length === 1 ? 'station' : 'stations'} for
+						<span class="font-semibold text-white">“{effectiveQuery}”</span>
+						{#if offlineMode}<span class="text-signal-300">· offline results</span>{/if}
+					</p>
+
+					<div class="flex items-center gap-2">
+						<div class="join">
+							<button
+								type="button"
+								onclick={() => (view = 'list')}
+								aria-label="List view"
+								aria-pressed={view === 'list'}
+								class="btn btn-sm join-item {view === 'list' ? 'btn-active' : 'btn-ghost'}"
+							>
+								<FluentList24Regular class="size-4" />
+							</button>
+							<button
+								type="button"
+								onclick={showMap}
+								aria-label="Map view"
+								aria-pressed={view === 'map'}
+								class="btn btn-sm join-item {view === 'map' ? 'btn-active' : 'btn-ghost'}"
+							>
+								<FluentMap24Regular class="size-4" />
+							</button>
+						</div>
+
+						<details bind:this={sortMenu} class="dropdown dropdown-end">
+							<summary class="btn btn-ghost btn-sm gap-2" aria-label="Sort results">
+								<FluentArrowSort24Regular class="size-4" />
+								<span class="hidden sm:inline"
+									>{sort === 'relevance' ? 'Best match' : 'Name A–Z'}</span
+								>
+							</summary>
+							<ul
+								class="menu dropdown-content bg-ink-800 rounded-box z-50 mt-1 w-44 border border-white/10 p-1.5 shadow-xl"
+							>
+								<li>
+									<button
+										type="button"
+										class:menu-active={sort === 'relevance'}
+										onclick={() => chooseSort('relevance')}
+									>
+										Best match
+									</button>
+								</li>
+								<li>
+									<button
+										type="button"
+										class:menu-active={sort === 'name'}
+										onclick={() => chooseSort('name')}
+									>
+										Name A–Z
+									</button>
+								</li>
+							</ul>
+						</details>
+					</div>
+				</div>
+
+				{#if view === 'list'}
+					<div class="stagger grid gap-3 2xl:grid-cols-2">
+						{#each results as station, index (station.eva)}
+							<StationCard {station} eager={index === 0} />
+						{/each}
+					</div>
+				{:else}
+					<div class="animate-fade-up">
+						{#if MapView}
+							<MapView stations={results} />
+						{:else}
+							<div
+								class="bg-ink-900/60 flex h-80 items-center justify-center rounded-2xl border border-white/10"
+							>
+								<Spinner />
+							</div>
+						{/if}
+					</div>
+				{/if}
+			{:else if data.searchFailed}
+				<EmptyState
+					icon={FluentCloudOffline24Regular}
+					title="Search is unavailable"
+					description="The station database could not be reached. Try again in a moment."
+				>
+					<Button onclick={() => invalidateAll()}>Try again</Button>
+				</EmptyState>
+			{:else}
+				<EmptyState
+					icon={offlineMode ? FluentCloudOffline24Regular : FluentEmojiFaceWithRaisedEyebrow}
+					title={offlineMode ? 'Nothing cached for that' : 'No stations found'}
+					description={offlineMode
+						? 'Offline search only covers stations you have already opened.'
+						: activeFilterCount > 0
+							? 'Try removing a filter.'
+							: 'Try another spelling or a nearby city.'}
+				>
+					{#if activeFilterCount > 0}
+						<Button variant="secondary" onclick={clearFilters}>Clear filters</Button>
+					{/if}
+				</EmptyState>
+			{/if}
+		</section>
+	</div>
+</div>

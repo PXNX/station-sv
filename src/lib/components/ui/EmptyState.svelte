@@ -17,14 +17,26 @@
 </script>
 
 <Card padding="none" class={className}>
-	<div class="flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
-		{#if Icon}<Icon class="size-14" />{/if}
-		<h2 class="text-xl font-bold text-white">{title}</h2>
+	<div
+		class="relative flex flex-col items-center justify-center gap-4 overflow-hidden px-6 py-14 text-center"
+	>
+		<div
+			class="pointer-events-none absolute inset-x-0 -top-24 h-48 bg-[radial-gradient(closest-side,rgba(251,191,36,0.10),transparent)]"
+			aria-hidden="true"
+		></div>
+		{#if Icon}
+			<div
+				class="relative grid size-16 place-items-center rounded-2xl border border-white/10 bg-white/[0.04]"
+			>
+				<Icon class="size-8" />
+			</div>
+		{/if}
+		<h2 class="relative text-xl font-bold text-white">{title}</h2>
 		{#if description}
-			<p class="max-w-md text-white/60">{description}</p>
+			<p class="relative max-w-md text-sm leading-relaxed text-white/55">{description}</p>
 		{/if}
 		{#if children}
-			<div class="mt-2">{@render children()}</div>
+			<div class="relative mt-2">{@render children()}</div>
 		{/if}
 	</div>
 </Card>

@@ -18,7 +18,7 @@
 
 {#if mounted && consent.decided === false}
 	<div
-		class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-2xl"
+		class="fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-2xl lg:bottom-6"
 		role="region"
 		aria-label="Cookie settings"
 	>

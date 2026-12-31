@@ -2,14 +2,17 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import FluentDriveTrain24Regular from '~icons/fluent/drive-train-24-regular';
 	import FluentPerson24Regular from '~icons/fluent/person-24-regular';
 	import FluentSignOut24Regular from '~icons/fluent/sign-out-24-regular';
-	import FluentStar24Regular from '~icons/fluent/star-24-regular';
 	import FluentBranchFork24Regular from '~icons/fluent/branch-fork-24-regular';
-	import FluentDataBar24Regular from '~icons/fluent/data-bar-vertical-24-regular';
+	import Brand from './Brand.svelte';
 	import { favorites } from '#lib/features/favorites/state.svelte';
-	import { isActivePath, primaryLinks } from '#lib/features/navigation/links';
+	import {
+		adminLinks,
+		exploreLinks,
+		infoLinks,
+		isActivePath
+	} from '#lib/features/navigation/links';
 
 	interface Props {
 		user: { isAdmin?: boolean; name?: string } | null;
@@ -21,84 +24,144 @@
 </script>
 
 <aside
-	class="bg-ink-950/70 sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-white/8 px-3 py-5 backdrop-blur-xl lg:flex"
+	class="bg-ink-950/75 sticky top-0 hidden h-dvh w-68 shrink-0 flex-col border-r border-white/8 px-4 py-5 backdrop-blur-xl lg:flex"
 	aria-label="Sidebar"
 >
-	<a
-		href={resolve('/')}
-		class="group flex items-center gap-2.5 px-2"
-		aria-label="Station Atlas home"
-	>
-		<span
-			class="bg-signal-400 text-ink-950 shadow-signal-500/25 grid size-9 place-items-center rounded-xl shadow-md transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-6"
-		>
-			<FluentDriveTrain24Regular class="size-5" />
-		</span>
-		<span class="text-base font-bold tracking-tight text-white">
-			Station<span class="text-signal-400">Atlas</span>
-		</span>
-	</a>
+	<div class="px-1">
+		<Brand />
+	</div>
 
-	<nav class="menu menu-sm mt-6 w-full gap-0.5 p-0" aria-label="Main navigation">
-		{#each primaryLinks as link (link.href)}
-			{@const active = isActivePath(pathname, link.href)}
-			<li>
-				<a
-					href={resolve(link.href)}
-					aria-current={active ? 'page' : undefined}
-					class={active ? 'menu-active' : ''}
-				>
-					<link.icon class="size-4" />
-					{link.label}
-					{#if link.href === '/favorites' && favorites.count > 0}
-						<span class="badge badge-error badge-xs ml-auto">{favorites.count}</span>
-					{/if}
-				</a>
-			</li>
-		{/each}
+	<nav class="mt-8 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto" aria-label="Main navigation">
+		<div>
+			<p class="eyebrow mb-2 px-3">Explore</p>
+			<ul class="space-y-1">
+				{#each exploreLinks as link (link.href)}
+					{@const active = isActivePath(pathname, link.href)}
+					<li>
+						<a
+							href={resolve(link.href)}
+							aria-current={active ? 'page' : undefined}
+							class="group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors {active
+								? 'bg-white/[0.08] text-white shadow-sm ring-1 ring-white/10'
+								: 'text-white/60 hover:bg-white/[0.05] hover:text-white'}"
+						>
+							{#if active}
+								<span
+									class="bg-signal-400 absolute top-1/2 left-0 h-5 w-1 -translate-y-1/2 rounded-full"
+									aria-hidden="true"
+								></span>
+							{/if}
+							<span
+								class="grid size-8 shrink-0 place-items-center rounded-lg transition-colors {active
+									? 'bg-signal-400/15 text-signal-300'
+									: 'bg-white/[0.04] text-white/55 group-hover:text-white'}"
+							>
+								<link.icon class="size-4" />
+							</span>
+							<span class="flex min-w-0 flex-col">
+								<span>{link.label}</span>
+								<span class="text-[11px] font-normal text-white/45">{link.description}</span>
+							</span>
+							{#if link.href === '/favorites' && favorites.count > 0}
+								<span
+									class="bg-signal-400/15 text-signal-300 ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold"
+									>{favorites.count}</span
+								>
+							{/if}
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</div>
+
+		<div>
+			<p class="eyebrow mb-2 px-3">Project</p>
+			<ul class="space-y-1">
+				{#each infoLinks as link (link.href)}
+					{@const active = isActivePath(pathname, link.href)}
+					<li>
+						<a
+							href={resolve(link.href)}
+							aria-current={active ? 'page' : undefined}
+							class="group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors {active
+								? 'bg-white/[0.08] text-white shadow-sm ring-1 ring-white/10'
+								: 'text-white/60 hover:bg-white/[0.05] hover:text-white'}"
+						>
+							{#if active}
+								<span
+									class="bg-signal-400 absolute top-1/2 left-0 h-5 w-1 -translate-y-1/2 rounded-full"
+									aria-hidden="true"
+								></span>
+							{/if}
+							<span
+								class="grid size-8 shrink-0 place-items-center rounded-lg transition-colors {active
+									? 'bg-signal-400/15 text-signal-300'
+									: 'bg-white/[0.04] text-white/55 group-hover:text-white'}"
+							>
+								<link.icon class="size-4" />
+							</span>
+							<span>{link.label}</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</div>
 
 		{#if user?.isAdmin}
-			{@const pendingActive = isActivePath(pathname, '/pending')}
-			<li>
-				<a
-					href={resolve('/(admin)/pending')}
-					aria-current={pendingActive ? 'page' : undefined}
-					class={pendingActive ? 'menu-active' : ''}
-				>
-					<FluentStar24Regular class="size-4" />
-					Pending edits
-				</a>
-			</li>
-			{@const insightsActive = isActivePath(pathname, '/insights')}
-			<li>
-				<a
-					href={resolve('/(admin)/insights')}
-					aria-current={insightsActive ? 'page' : undefined}
-					class={insightsActive ? 'menu-active' : ''}
-				>
-					<FluentDataBar24Regular class="size-4" />
-					Insights
-				</a>
-			</li>
+			<div>
+				<p class="eyebrow mb-2 px-3">Admin</p>
+				<ul class="space-y-1">
+					{#each adminLinks as link (link.href)}
+						{@const active = isActivePath(pathname, link.match)}
+						<li>
+							<a
+								href={resolve(link.href)}
+								aria-current={active ? 'page' : undefined}
+								class="group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors {active
+									? 'bg-white/[0.08] text-white shadow-sm ring-1 ring-white/10'
+									: 'text-white/60 hover:bg-white/[0.05] hover:text-white'}"
+							>
+								{#if active}
+									<span
+										class="bg-signal-400 absolute top-1/2 left-0 h-5 w-1 -translate-y-1/2 rounded-full"
+										aria-hidden="true"
+									></span>
+								{/if}
+								<span
+									class="grid size-8 shrink-0 place-items-center rounded-lg transition-colors {active
+										? 'bg-signal-400/15 text-signal-300'
+										: 'bg-white/[0.04] text-white/55 group-hover:text-white'}"
+								>
+									<link.icon class="size-4" />
+								</span>
+								<span class="flex min-w-0 flex-col">
+									<span>{link.label}</span>
+									<span class="text-[11px] font-normal text-white/45">{link.description}</span>
+								</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</div>
 		{/if}
 	</nav>
 
-	<div class="mt-auto space-y-3 border-t border-white/8 pt-4">
+	<div class="mt-6 space-y-4">
 		{#if user}
-			<div class="flex items-center gap-2.5 px-2">
+			<div class="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/[0.03] p-3">
 				<div class="avatar avatar-placeholder">
-					<div class="w-8 rounded-full bg-white/10 text-white/70">
+					<div class="w-9 rounded-xl bg-white/10 text-white/80">
 						<span class="text-sm font-bold">{(user.name ?? '?').slice(0, 1)}</span>
 					</div>
 				</div>
-				<div class="min-w-0">
+				<div class="min-w-0 flex-1">
 					<p class="truncate text-sm font-semibold text-white">{user.name ?? 'Signed in'}</p>
-					<p class="text-[11px] text-white/50">Account</p>
+					<p class="text-[11px] text-white/45">{user.isAdmin ? 'Administrator' : 'Contributor'}</p>
 				</div>
-				<form method="POST" action={resolve('/(authorized)/auth/logout')} class="ml-auto">
+				<form method="POST" action={resolve('/(authorized)/auth/logout')}>
 					<button
 						type="submit"
-						class="btn btn-ghost btn-sm btn-circle"
+						class="grid size-10 place-items-center rounded-xl text-white/55 transition-colors hover:bg-white/8 hover:text-white"
 						aria-label="Sign out"
 						title="Sign out"
 					>
@@ -107,17 +170,17 @@
 				</form>
 			</div>
 		{:else}
-			<a href={resolve('/auth/login')} class="btn btn-outline btn-sm btn-block">
+			<a href={resolve('/auth/login')} class="btn btn-outline btn-sm btn-block rounded-xl">
 				<FluentPerson24Regular class="size-4" />
 				Sign in
 			</a>
 		{/if}
 
-		<div class="flex items-center justify-between px-2 text-[11px] text-white/55">
+		<div class="flex items-center justify-between px-1 text-[11px] text-white/50">
 			<a
 				href={resolve('/privacy-policy')}
 				aria-current={pathname === '/privacy-policy' ? 'page' : undefined}
-				class="inline-flex min-h-6 items-center transition-colors hover:text-white/70 {pathname ===
+				class="inline-flex min-h-8 items-center transition-colors hover:text-white/75 {pathname ===
 				'/privacy-policy'
 					? 'text-white'
 					: ''}"
@@ -128,9 +191,9 @@
 				href="https://github.com/PXNX/station-sv"
 				target="_blank"
 				rel="noopener noreferrer"
-				class="inline-flex min-h-6 items-center gap-1 transition-colors hover:text-white/70"
+				class="inline-flex min-h-8 items-center gap-1.5 transition-colors hover:text-white/75"
 			>
-				<FluentBranchFork24Regular class="size-3" />
+				<FluentBranchFork24Regular class="size-3.5" />
 				GitHub
 			</a>
 		</div>

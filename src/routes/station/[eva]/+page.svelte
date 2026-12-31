@@ -164,7 +164,7 @@
 </svelte:head>
 
 <div class="animate-fade-up">
-	<div class="mb-4 flex items-center justify-between gap-3">
+	<div class="mb-5 flex items-center justify-between gap-3">
 		<BackButton href={resolve('/')} label="All stations" />
 		<div class="flex gap-2">
 			<IconButton icon={FluentShare24Regular} label="Share station" onclick={shareStation} />
@@ -184,208 +184,275 @@
 		</div>
 	</div>
 
-	<div class="mb-6 grid gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start">
-		<!-- Identity -->
-		<div class="min-w-0" style="view-transition-name: station-{station.eva}">
-			<div class="flex flex-wrap items-center gap-3">
-				<Badge class="animate-pop {category.badge}">{category.label}</Badge>
-				{#if operations?.ds100}
-					<span class="font-mono text-xs text-white/55">DS100 {operations.ds100}</span>
-				{/if}
-			</div>
-			<h1 class="mt-3 text-3xl font-bold tracking-tight break-words text-white sm:text-4xl">
-				{station.name}
-			</h1>
-			<p class="mt-2 text-base text-white/55">
-				{#if station.city}{station.city},
-				{/if}{station.country.toUpperCase()} · EVA {station.eva}
-			</p>
-			<p class="mt-1 text-xs text-white/55">{category.description}</p>
-
-			{#if unknownFields > 0}
-				<Alert tone="info" class="mt-5">
-					<strong
-						>{unknownFields} amenity {unknownFields === 1 ? 'detail is' : 'details are'} unknown.</strong
-					>
-					Help fill them in if you know.
-				</Alert>
-			{/if}
-		</div>
-
-		<!-- Photo -->
+	<section
+		class="bg-ink-900/65 relative overflow-hidden rounded-3xl border border-white/10 p-5 shadow-2xl shadow-black/25 sm:p-6 lg:p-8"
+	>
 		<div
-			class="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 shadow-xl shadow-black/20"
+			class="pointer-events-none absolute inset-0 bg-[radial-gradient(36rem_20rem_at_100%_0%,rgba(45,212,191,0.10),transparent_65%)]"
+			aria-hidden="true"
+		></div>
+		<div
+			class="relative grid gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start"
 		>
-			{#if photosPending}
-				<div class="h-60 w-full animate-pulse bg-white/5 sm:h-72 lg:h-80"></div>
-			{:else if currentPhotoUrl}
-				<DetailImage
-					src={currentPhotoUrl}
-					alt="Station photo by {photos[selectedPhotoIndex].photographer}"
-					loading="eager"
-					fetchpriority="high"
-					class="h-60 w-full sm:h-72 lg:h-80"
-				/>
-
-				{#if photos.length > 1}
-					<IconButton
-						icon={FluentChevronLeft24Regular}
-						label="Previous photo"
-						class="absolute top-1/2 left-3 -translate-y-1/2 border-0 bg-black/50! hover:bg-black/70!"
-						onclick={prevPhoto}
-					/>
-					<IconButton
-						icon={FluentChevronRight24Regular}
-						label="Next photo"
-						class="absolute top-1/2 right-3 -translate-y-1/2 border-0 bg-black/50! hover:bg-black/70!"
-						onclick={nextPhoto}
-					/>
-					<span class="badge absolute top-3 right-3 border-0 bg-black/60 text-xs text-white">
-						{selectedPhotoIndex + 1} / {photos.length}
-					</span>
-				{/if}
-
-				<div
-					class="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-linear-to-t from-black/90 via-black/45 to-transparent p-4 pt-10"
-				>
-					<a
-						href="https://map.railway-stations.org/station.php?countryCode={station.country.toLowerCase()}&stationId={station.station_id_ger}"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="inline-flex items-center gap-2 text-sm text-white/90 transition-colors hover:text-white"
-					>
-						<FluentCamera24Regular class="size-4" />
-						<span class="underline decoration-white/40 underline-offset-2">
-							Photo by {photos[selectedPhotoIndex].photographer}
-						</span>
-					</a>
-					{#if photoDate}
-						<span class="text-xs text-white/50">{formatDate(photoDate)}</span>
+			<div class="min-w-0" style="view-transition-name: station-{station.eva}">
+				<div class="flex flex-wrap items-center gap-3">
+					<Badge class="animate-pop {category.badge}">{category.label}</Badge>
+					{#if operations?.ds100}
+						<span class="font-mono text-xs text-white/55">DS100 {operations.ds100}</span>
 					{/if}
 				</div>
-			{:else}
-				<div
-					class="flex h-60 flex-col items-center justify-center gap-2 text-center sm:h-72 lg:h-80"
+				<h1
+					class="mt-4 text-3xl font-bold tracking-tight break-words text-white sm:text-4xl lg:text-5xl"
 				>
-					<FluentCamera24Regular class="size-10 text-white/30" />
-					<p class="text-sm text-white/50">No photo for this station yet.</p>
-					{#if uploadUrl}
+					{station.name}
+				</h1>
+				<p class="mt-3 text-base text-white/55">
+					{#if station.city}{station.city},
+					{/if}{station.country.toUpperCase()} · EVA {station.eva}
+				</p>
+				<p class="mt-1 text-sm text-white/45">{category.description}</p>
+
+				{#if unknownFields > 0}
+					<Alert tone="info" class="mt-5">
+						<strong
+							>{unknownFields} amenity {unknownFields === 1 ? 'detail is' : 'details are'} unknown.</strong
+						>
+						Help fill them in if you know.
+					</Alert>
+				{/if}
+
+				<div class="mt-6 flex flex-wrap gap-2">
+					{#if data.user}
+						<Button
+							variant="secondary"
+							size="sm"
+							href={resolve('/(authorized)/station/[eva]/edit', { eva: String(station.eva) })}
+						>
+							<FluentEdit24Regular class="size-4" />
+							Suggest an edit
+						</Button>
+					{/if}
+					{#if transports.length > 0}
+						<span
+							class="inline-flex items-center gap-2 rounded-xl border border-white/8 bg-white/[0.03] px-3 py-2 text-xs text-white/55"
+						>
+							<FluentDriveTrain24Regular class="size-4 text-white/45" />
+							{transports.length} transport {transports.length === 1 ? 'type' : 'types'} listed
+						</span>
+					{/if}
+				</div>
+			</div>
+
+			<!-- Photo -->
+			<div
+				class="bg-ink-950/60 relative overflow-hidden rounded-2xl border border-white/10 shadow-xl shadow-black/25"
+			>
+				{#if photosPending}
+					<div class="h-64 w-full animate-pulse bg-white/5 sm:h-72 lg:h-80"></div>
+				{:else if currentPhotoUrl}
+					<DetailImage
+						src={currentPhotoUrl}
+						alt="Station photo by {photos[selectedPhotoIndex].photographer}"
+						loading="eager"
+						fetchpriority="high"
+						class="h-64 w-full object-cover sm:h-72 lg:h-80"
+					/>
+
+					{#if photos.length > 1}
+						<IconButton
+							icon={FluentChevronLeft24Regular}
+							label="Previous photo"
+							class="absolute top-1/2 left-3 -translate-y-1/2 border-0 bg-black/50! hover:bg-black/70!"
+							onclick={prevPhoto}
+						/>
+						<IconButton
+							icon={FluentChevronRight24Regular}
+							label="Next photo"
+							class="absolute top-1/2 right-3 -translate-y-1/2 border-0 bg-black/50! hover:bg-black/70!"
+							onclick={nextPhoto}
+						/>
+						<span class="badge absolute top-3 right-3 border-0 bg-black/60 text-xs text-white">
+							{selectedPhotoIndex + 1} / {photos.length}
+						</span>
+					{/if}
+
+					<div
+						class="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-linear-to-t from-black/90 via-black/45 to-transparent p-4 pt-10"
+					>
 						<a
-							href={uploadUrl}
+							href="https://map.railway-stations.org/station.php?countryCode={station.country.toLowerCase()}&stationId={station.station_id_ger}"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="text-signal-300 decoration-signal-300/40 hover:text-signal-200 text-sm font-semibold underline underline-offset-2"
+							class="inline-flex items-center gap-2 text-sm text-white/90 transition-colors hover:text-white"
 						>
-							Add one
+							<FluentCamera24Regular class="size-4" />
+							<span class="underline decoration-white/40 underline-offset-2">
+								Photo by {photos[selectedPhotoIndex].photographer}
+							</span>
 						</a>
-					{/if}
-				</div>
-			{/if}
+						{#if photoDate}
+							<span class="text-xs text-white/50">{formatDate(photoDate)}</span>
+						{/if}
+					</div>
+				{:else}
+					<div
+						class="flex h-64 flex-col items-center justify-center gap-2 text-center sm:h-72 lg:h-80"
+					>
+						<FluentCamera24Regular class="size-10 text-white/30" />
+						<p class="text-sm text-white/50">No photo for this station yet.</p>
+						{#if uploadUrl}
+							<a
+								href={uploadUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="text-signal-300 decoration-signal-300/40 hover:text-signal-200 text-sm font-semibold underline underline-offset-2"
+							>
+								Add one
+							</a>
+						{/if}
+					</div>
+				{/if}
+			</div>
 		</div>
-	</div>
+	</section>
 
-	<section class="mb-6">
-		<h2 class="mb-3 text-lg font-bold text-white">At a glance</h2>
+	<section class="mt-8">
+		<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+			<div>
+				<p class="eyebrow mb-1">Facilities & status</p>
+				<h2 class="text-xl font-bold text-white">At a glance</h2>
+			</div>
+			<p class="max-w-sm text-xs leading-relaxed text-white/45 sm:text-right">
+				Community reports and open data. Unknown stays unknown until someone confirms it.
+			</p>
+		</div>
 		<StationAmenities {station} />
 	</section>
 
-	<div class="grid gap-4 lg:grid-cols-2">
-		<Card title="Trains & services" icon={FluentDriveTrain24Regular}>
-			{#if transports.length > 0}
-				<div class="flex flex-wrap gap-2">
-					{#each transports as transport (transport)}
-						{@const style = getTransportStyle(transport)}
-						<Badge tone={style.tone}>{transportName(transport)}</Badge>
-					{/each}
-				</div>
-			{:else}
-				<p class="text-sm text-white/55">No service data available.</p>
-			{/if}
-
-			{#if operations}
-				<div class="mt-4 flex flex-wrap gap-2 border-t border-white/8 pt-4">
-					<Badge tone={operations.isActiveRis ? 'success' : 'neutral'}>
-						RIS {operations.isActiveRis ? 'active' : 'inactive'}
-					</Badge>
-					<Badge tone={operations.isActiveIris ? 'success' : 'neutral'}>
-						IRIS {operations.isActiveIris ? 'active' : 'inactive'}
-					</Badge>
-				</div>
-				<p class="mt-2 text-xs text-white/55">Operational data from {operations.sourceName}.</p>
-			{/if}
-		</Card>
-
-		<Card title="Station identifiers" icon={FluentInfo24Regular}>
-			<dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-				<div>
-					<dt class="eyebrow">EVA number</dt>
-					<dd class="mt-1 font-mono text-white/90">{station.eva}</dd>
-				</div>
-				{#if station.station_id_ger}
-					<div>
-						<dt class="eyebrow">Station ID</dt>
-						<dd class="mt-1 font-mono text-white/90">{station.station_id_ger}</dd>
+	<div class="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] lg:items-start">
+		<div class="min-w-0 space-y-4">
+			<Card title="Trains & services" icon={FluentDriveTrain24Regular}>
+				{#if transports.length > 0}
+					<div class="flex flex-wrap gap-2">
+						{#each transports as transport (transport)}
+							{@const style = getTransportStyle(transport)}
+							<Badge tone={style.tone}>{transportName(transport)}</Badge>
+						{/each}
 					</div>
+				{:else}
+					<p class="text-sm text-white/55">No service data available.</p>
 				{/if}
-				{#if operations?.ds100}
-					<div>
-						<dt class="eyebrow">DS100</dt>
-						<dd class="mt-1 font-mono text-white/90">{operations.ds100}</dd>
-					</div>
-				{/if}
-				{#if operations?.metaEvas?.length}
-					<div class="min-w-0">
-						<dt class="eyebrow">Related EVAs</dt>
-						<dd class="mt-1 font-mono break-words text-white/90">
-							{operations.metaEvas.join(' · ')}
-						</dd>
-					</div>
-				{/if}
-			</dl>
-		</Card>
 
-		{#if station.additional_info}
-			<Card title="Good to know" icon={FluentInfo24Regular}>
-				<p class="text-sm leading-relaxed whitespace-pre-wrap text-white/65">
-					{station.additional_info}
-				</p>
+				{#if operations}
+					<div class="mt-4 flex flex-wrap gap-2 border-t border-white/8 pt-4">
+						<Badge tone={operations.isActiveRis ? 'success' : 'neutral'}>
+							RIS {operations.isActiveRis ? 'active' : 'inactive'}
+						</Badge>
+						<Badge tone={operations.isActiveIris ? 'success' : 'neutral'}>
+							IRIS {operations.isActiveIris ? 'active' : 'inactive'}
+						</Badge>
+					</div>
+					<p class="mt-2 text-xs text-white/55">Operational data from {operations.sourceName}.</p>
+				{/if}
 			</Card>
-		{/if}
 
-		<Card title="Find it on a map" icon={FluentLocation24Regular}>
-			<div class="flex flex-wrap gap-2">
-				{#if pdfUrl}
-					<Button variant="secondary" href={pdfUrl} external>
-						<FluentMap24Regular class="size-4" />
-						Platform plan
-					</Button>
-				{/if}
-				{#if station.latitude != null && station.longitude != null}
+			{#if station.additional_info}
+				<Card title="Good to know" icon={FluentInfo24Regular}>
+					<p class="text-sm leading-relaxed whitespace-pre-wrap text-white/65">
+						{station.additional_info}
+					</p>
+				</Card>
+			{/if}
+
+			<Card title="Find it on a map" icon={FluentLocation24Regular}>
+				<div class="flex flex-wrap gap-2">
+					{#if pdfUrl}
+						<Button variant="secondary" href={pdfUrl} external>
+							<FluentMap24Regular class="size-4" />
+							Platform plan
+						</Button>
+					{/if}
+					{#if station.latitude != null && station.longitude != null}
+						<Button
+							variant="secondary"
+							href="https://www.google.com/maps/search/?api=1&query={station.latitude},{station.longitude}"
+							external
+						>
+							<FluentLocation24Regular class="size-4" />
+							Google Maps
+						</Button>
+						<Button
+							variant="secondary"
+							href="https://www.openstreetmap.org/?mlat={station.latitude}&mlon={station.longitude}&zoom=17"
+							external
+						>
+							<FluentMap24Regular class="size-4" />
+							OpenStreetMap
+						</Button>
+					{/if}
+				</div>
+			</Card>
+		</div>
+
+		<aside class="space-y-4 lg:sticky lg:top-6">
+			<Card title="Station identifiers" icon={FluentInfo24Regular}>
+				<dl class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-1">
+					<div>
+						<dt class="eyebrow">EVA number</dt>
+						<dd class="mt-1 font-mono text-white/90">{station.eva}</dd>
+					</div>
+					{#if station.station_id_ger}
+						<div>
+							<dt class="eyebrow">Station ID</dt>
+							<dd class="mt-1 font-mono text-white/90">{station.station_id_ger}</dd>
+						</div>
+					{/if}
+					{#if operations?.ds100}
+						<div>
+							<dt class="eyebrow">DS100</dt>
+							<dd class="mt-1 font-mono text-white/90">{operations.ds100}</dd>
+						</div>
+					{/if}
+					{#if operations?.metaEvas?.length}
+						<div class="min-w-0">
+							<dt class="eyebrow">Related EVAs</dt>
+							<dd class="mt-1 font-mono break-words text-white/90">
+								{operations.metaEvas.join(' · ')}
+							</dd>
+						</div>
+					{/if}
+				</dl>
+			</Card>
+
+			<div class="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+				<p class="eyebrow mb-2">Know this station?</p>
+				<p class="text-sm leading-relaxed text-white/55">
+					Missing a socket, a warm corner or a late-night toilet? Add what you know and help the
+					next traveller.
+				</p>
+				{#if data.user}
 					<Button
 						variant="secondary"
-						href="https://www.google.com/maps/search/?api=1&query={station.latitude},{station.longitude}"
-						external
+						size="sm"
+						href={resolve('/(authorized)/station/[eva]/edit', { eva: String(station.eva) })}
+						class="mt-4"
 					>
-						<FluentLocation24Regular class="size-4" />
-						Google Maps
+						<FluentEdit24Regular class="size-4" />
+						Suggest an edit
 					</Button>
-					<Button
-						variant="secondary"
-						href="https://www.openstreetmap.org/?mlat={station.latitude}&mlon={station.longitude}&zoom=17"
-						external
-					>
-						<FluentMap24Regular class="size-4" />
-						OpenStreetMap
+				{:else}
+					<Button variant="secondary" size="sm" href={resolve('/auth/login')} class="mt-4">
+						Sign in to contribute
 					</Button>
 				{/if}
 			</div>
-		</Card>
+		</aside>
 	</div>
 </div>
 
 {#if toast}
 	<div
-		class="animate-pop bg-ink-800/95 fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-white shadow-2xl backdrop-blur-xl"
+		class="animate-pop bg-ink-800/95 fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-white shadow-2xl backdrop-blur-xl lg:bottom-6"
 		role="status"
 	>
 		{toast}

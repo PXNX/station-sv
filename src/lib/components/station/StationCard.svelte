@@ -1,4 +1,4 @@
-<!-- src/lib/components/StationCard.svelte -->
+<!-- src/lib/components/station/StationCard.svelte -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import FluentChevronRight24Regular from '~icons/fluent/chevron-right-24-regular';
@@ -34,8 +34,8 @@
 	}
 </script>
 
-<div
-	class="sheen-card group relative flex items-center gap-3.5 overflow-hidden rounded-2xl border p-3.5 shadow-lg shadow-black/15 transition duration-[250ms] hover:-translate-y-0.5 hover:shadow-xl {category.surface}"
+<article
+	class="sheen-card group relative flex items-center gap-3.5 overflow-hidden rounded-2xl border p-3.5 shadow-lg shadow-black/15 transition duration-[250ms] hover:-translate-y-0.5 hover:shadow-xl sm:gap-4 sm:p-4 {category.surface}"
 	style="view-transition-name: station-{station.eva}"
 >
 	<span class="absolute inset-y-0 left-0 w-1 {category.accent}" aria-hidden="true"></span>
@@ -49,22 +49,37 @@
 		class="absolute inset-0 z-0"
 	></a>
 
-	<div class="pointer-events-none relative z-[1] flex min-w-0 flex-1 items-center gap-4">
+	<div class="pointer-events-none relative z-[1] flex min-w-0 flex-1 items-center gap-3.5 sm:gap-4">
 		<div class="shrink-0" style="view-transition-name: icon-{station.eva}">
 			{#if station.photo}
 				<!-- Streamed from the server: the card is already usable while this loads. -->
 				{#await station.photo}
-					<PreviewImage src={null} alt={station.name} class="size-14 rounded-xl" {loading} />
+					<PreviewImage
+						src={null}
+						alt={station.name}
+						class="size-16 rounded-xl sm:size-20"
+						{loading}
+					/>
 				{:then url}
-					<PreviewImage src={url} alt={station.name} class="size-14 rounded-xl" {loading} />
+					<PreviewImage
+						src={url}
+						alt={station.name}
+						class="size-16 rounded-xl sm:size-20"
+						{loading}
+					/>
 				{:catch}
-					<PreviewImage src={null} alt={station.name} class="size-14 rounded-xl" {loading} />
+					<PreviewImage
+						src={null}
+						alt={station.name}
+						class="size-16 rounded-xl sm:size-20"
+						{loading}
+					/>
 				{/await}
 			{:else}
 				<PreviewImage
 					src={station.photoUrl}
 					alt={station.name}
-					class="size-14 rounded-xl"
+					class="size-16 rounded-xl sm:size-20"
 					{loading}
 				/>
 			{/if}
@@ -73,25 +88,23 @@
 		<div class="min-w-0 flex-1">
 			<div class="flex items-center gap-2">
 				<h2 class="truncate text-base font-bold text-white sm:text-lg">{station.name}</h2>
-				<span
-					class="badge hidden shrink-0 border px-2 py-0.5 text-[10px] font-semibold sm:inline {category.badge}"
-				>
+				<span class="badge shrink-0 border px-2 py-0.5 text-[10px] font-semibold {category.badge}">
 					{category.label}
 				</span>
 			</div>
-			<p class="mt-0.5 truncate text-xs text-white/55">
+			<p class="mt-1 truncate text-xs text-white/55">
 				<span class="font-mono">#{station.eva}</span>
 				{#if station.city}<span> · {station.city}</span>{/if}
 				<span> · {station.country.toUpperCase()}</span>
 			</p>
 
-			<div class="mt-2 flex flex-wrap gap-1.5">
+			<div class="mt-2.5 flex flex-wrap gap-1.5">
 				{#each AMENITIES as amenity (amenity.key)}
 					{@const available = station[amenity.field] === true}
 					<span
-						class="badge badge-xs inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold {available
-							? 'bg-emerald-400/10 text-emerald-300'
-							: 'bg-white/[0.04] text-white/55'}"
+						class="badge badge-xs inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold {available
+							? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300'
+							: 'border-white/8 bg-white/[0.035] text-white/50'}"
 						title={available ? `${amenity.label}: available` : `${amenity.label}: not reported`}
 					>
 						<amenity.icon class="size-3" />
@@ -109,7 +122,7 @@
 			? `Remove ${station.name} from favorites`
 			: `Add ${station.name} to favorites`}
 		title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-		class="btn btn-square btn-sm relative z-10 size-9 shrink-0 rounded-xl border transition-all duration-200 {isFavorite
+		class="btn btn-square btn-sm relative z-10 size-10 shrink-0 rounded-xl border transition-all duration-200 {isFavorite
 			? 'border-rose-400/40 bg-rose-500/15 text-rose-300'
 			: 'border-white/10 bg-white/[0.04] text-white/60 hover:border-rose-400/40 hover:text-rose-300'}"
 	>
@@ -130,7 +143,7 @@
 		</span>
 	{:else}
 		<FluentChevronRight24Regular
-			class="pointer-events-none relative z-[1] size-5 shrink-0 text-white/25 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-white"
+			class="pointer-events-none relative z-[1] hidden size-5 shrink-0 text-white/25 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-white sm:block"
 		/>
 	{/if}
-</div>
+</article>

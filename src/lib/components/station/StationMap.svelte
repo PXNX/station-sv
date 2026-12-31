@@ -25,14 +25,14 @@
 
 {#if points.length === 0}
 	<div
-		class="flex h-80 flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-slate-900/60 text-white/55"
+		class="flex h-80 flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-ink-900/60 text-white/55"
 	>
 		<FluentMap24Regular class="size-10 opacity-60" />
 		<p class="text-sm">No coordinates available for these stations.</p>
 	</div>
 {:else}
 	<div
-		class="overflow-hidden rounded-2xl border border-white/10 bg-slate-950/70 shadow-xl shadow-black/20"
+		class="overflow-hidden rounded-2xl border border-white/10 bg-ink-950/70 shadow-xl shadow-black/25"
 	>
 		<svg
 			viewBox="0 0 100 100"
@@ -98,7 +98,7 @@
 				<button
 					type="button"
 					onclick={() => goto(`/station/${active.station.eva}`)}
-					class="btn btn-primary btn-xs shrink-0 font-bold"
+					class="btn btn-primary btn-sm shrink-0 rounded-lg font-bold"
 				>
 					Open station
 				</button>

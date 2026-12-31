@@ -3,7 +3,17 @@
 	import Badge from '#lib/components/ui/Badge.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
+	import { cx, SURFACE_PANEL, type IconComponent } from '#lib/design/tokens';
+	import FluentBuilding24Regular from '~icons/fluent/building-24-regular';
+	import FluentCheckmarkCircle24Regular from '~icons/fluent/checkmark-circle-24-regular';
+	import FluentClock24Regular from '~icons/fluent/clock-24-regular';
 	import FluentDataBar24Regular from '~icons/fluent/data-bar-vertical-24-regular';
+	import FluentDocumentBulletList24Regular from '~icons/fluent/document-bullet-list-24-regular';
+	import FluentDocumentEdit24Regular from '~icons/fluent/document-edit-24-regular';
+	import FluentLocation24Regular from '~icons/fluent/location-24-regular';
+	import FluentPeopleTeam24Regular from '~icons/fluent/people-team-24-regular';
+	import FluentPerson24Regular from '~icons/fluent/person-24-regular';
+	import FluentWarning24Regular from '~icons/fluent/warning-24-regular';
 	import type { PageData } from './$types';
 
 	interface Props {
@@ -16,9 +26,66 @@
 		value == null ? '–' : value.toLocaleString('en-US');
 	const formatPercent = (part: number, total: number) =>
 		total === 0 ? '0%' : `${Math.round((part / total) * 100)}%`;
+	const sharePercent = (part: number, total: number) =>
+		total === 0 ? 0 : Math.round((part / total) * 100);
 	const formatDay = (value: string | null) => (value ? value.slice(0, 10) : '–');
 	const latencyValue = (value: number | null, suffix: string) =>
 		value == null ? '–' : `${value}${suffix}`;
+
+	const sections = [
+		{ id: 'data-quality', label: 'Data quality' },
+		{ id: 'review-queue', label: 'Review queue' },
+		{ id: 'people', label: 'People' }
+	] as const;
+
+	interface Kpi {
+		label: string;
+		value: string;
+		detail: string;
+		icon: IconComponent;
+		iconClass: string;
+	}
+
+	let kpis = $derived<Kpi[]>([
+		{
+			label: 'Stations',
+			value: formatNumber(data.coverage.stations),
+			detail: 'in the atlas',
+			icon: FluentBuilding24Regular,
+			iconClass: 'text-teal-300'
+		},
+		{
+			label: 'Open pending edits',
+			value: formatNumber(data.ages.open),
+			detail:
+				data.ages.oldest_age_days != null
+					? `oldest ${formatNumber(data.ages.oldest_age_days)} ${data.ages.oldest_age_days === 1 ? 'day' : 'days'}`
+					: 'queue is clear',
+			icon: FluentDocumentEdit24Regular,
+			iconClass: data.ages.open > 0 ? 'text-amber-300' : 'text-white/55'
+		},
+		{
+			label: 'No amenity known',
+			value: formatNumber(data.gaps.no_amenities_at_all),
+			detail: `${formatPercent(data.gaps.no_amenities_at_all, data.coverage.stations)} of stations`,
+			icon: FluentWarning24Regular,
+			iconClass: data.gaps.no_amenities_at_all > 0 ? 'text-rose-300' : 'text-emerald-300'
+		},
+		{
+			label: 'Opening hours known',
+			value: formatNumber(data.coverage.opening_hours_known),
+			detail: `${formatPercent(data.coverage.opening_hours_known, data.coverage.stations)} known · ${formatNumber(data.gaps.no_hours_at_all)} with none`,
+			icon: FluentClock24Regular,
+			iconClass: 'text-signal-300'
+		},
+		{
+			label: 'Approval rate',
+			value: latencyValue(data.latency.approval_rate_pct, '%'),
+			detail: `${formatNumber(data.latency.reviewed)} edits reviewed`,
+			icon: FluentCheckmarkCircle24Regular,
+			iconClass: 'text-emerald-300'
+		}
+	]);
 
 	let coverageRows = $derived([
 		{ label: 'Warm places to sleep', known: data.coverage.warm_sleep_known },
@@ -30,6 +97,13 @@
 		{ label: 'WiFi', known: data.coverage.wifi_known },
 		{ label: 'WiFi has a limit', known: data.coverage.wifi_limit_known },
 		{ label: 'Additional info', known: data.coverage.additional_info_known }
+	]);
+
+	let gapRows = $derived([
+		{ label: 'No station id (no photos possible)', value: data.gaps.missing_station_id },
+		{ label: 'No amenity known at all', value: data.gaps.no_amenities_at_all },
+		{ label: 'No opening hours', value: data.gaps.no_hours_at_all },
+		{ label: 'No additional info', value: data.gaps.no_additional_info }
 	]);
 
 	let operationRows = $derived([
@@ -61,34 +135,94 @@
 <div class="animate-fade-up">
 	<PageHeader
 		title="Insights"
+		eyebrow="Admin overview"
 		description="What the station data knows, what the review queue needs, and who is contributing."
 		icon={FluentDataBar24Regular}
 	/>
 
-	<section class="mb-6">
-		<h2 class="mb-3 text-lg font-bold text-white">Data quality</h2>
-		<div class="grid gap-4 lg:grid-cols-2">
-			<Card title="Amenity coverage" class="lg:col-span-2">
-				<p class="mb-4 text-sm text-white/55">
+	<section aria-label="Key metrics" class="mb-6">
+		<div class="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5">
+			{#each kpis as kpi (kpi.label)}
+				<div class={cx(SURFACE_PANEL, 'min-w-0 p-4 sm:p-5')}>
+					<div class="flex items-start justify-between gap-3">
+						<p class="eyebrow min-w-0 leading-snug">{kpi.label}</p>
+						<span
+							class={cx(
+								'grid size-8 shrink-0 place-items-center rounded-lg bg-white/[0.05]',
+								kpi.iconClass
+							)}
+						>
+							<kpi.icon class="size-4.5" />
+						</span>
+					</div>
+					<p class="mt-3 text-2xl font-bold tracking-tight text-white tabular-nums sm:text-3xl">
+						{kpi.value}
+					</p>
+					<p class="mt-1 text-xs leading-relaxed text-white/55">{kpi.detail}</p>
+				</div>
+			{/each}
+		</div>
+	</section>
+
+	<nav
+		aria-label="On this page"
+		class="bg-ink-900/85 mb-10 flex flex-wrap items-center gap-1.5 rounded-2xl border border-white/10 p-1.5 shadow-lg shadow-black/20 backdrop-blur-xl lg:sticky lg:top-4 lg:z-30"
+	>
+		<span class="eyebrow hidden px-2.5 xl:inline">Jump to</span>
+		{#each sections as section, index (section.id)}
+			<a
+				href="#{section.id}"
+				class="inline-flex min-h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-medium text-white/65 transition-colors hover:bg-white/[0.07] hover:text-white"
+			>
+				<span class="text-signal-300/80 font-mono text-[11px]">0{index + 1}</span>
+				{section.label}
+			</a>
+		{/each}
+	</nav>
+
+	<section id="data-quality" aria-labelledby="data-quality-heading" class="mb-12">
+		<div class="mb-4">
+			<p class="eyebrow mb-1.5">Section 01</p>
+			<h2 id="data-quality-heading" class="text-2xl font-bold tracking-tight text-white">
+				Data quality
+			</h2>
+			<p class="mt-1 max-w-2xl text-sm leading-relaxed text-white/55">
+				How much the station records know about amenities and operations, and where the dead ends
+				are.
+			</p>
+		</div>
+		<div class="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+			<Card title="Amenity coverage" icon={FluentDataBar24Regular} class="lg:col-span-2">
+				<p class="mb-5 text-sm leading-relaxed text-white/55">
 					How many of the {formatNumber(data.coverage.stations)} stations have each amenity known. A gap
 					means nobody has said yes <em>or</em> no yet.
 				</p>
-				<ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+				<ul class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
 					{#each coverageRows as row (row.label)}
-						<li>
-							<div class="mb-1 flex items-baseline justify-between gap-2 text-sm">
-								<span class="text-white/80">{row.label}</span>
-								<span class="font-mono text-xs text-white/55"
-									>{formatNumber(row.known)} · {formatPercent(
-										row.known,
-										data.coverage.stations
-									)}</span
-								>
+						{@const percent = formatPercent(row.known, data.coverage.stations)}
+						<li class="min-w-0">
+							<div
+								class="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm"
+							>
+								<span class="min-w-0 font-medium text-white/85">{row.label}</span>
+								<span class="shrink-0 font-mono text-xs text-white/50 tabular-nums">
+									<span class="font-semibold text-white/85">{formatNumber(row.known)}</span>
+									<span class="text-white/35"> / {formatNumber(data.coverage.stations)}</span>
+									<span class="text-signal-300 ml-1.5">{percent}</span>
+								</span>
 							</div>
-							<div class="h-2 overflow-hidden rounded-full bg-white/10">
+							<div
+								class="h-2 overflow-hidden rounded-full bg-white/10"
+								role="progressbar"
+								aria-label="{row.label} coverage"
+								aria-valuemin="0"
+								aria-valuemax="100"
+								aria-valuenow={sharePercent(row.known, data.coverage.stations)}
+								aria-valuetext="{percent} known"
+							>
 								<div
-									class="h-full rounded-full bg-signal-400"
-									style="width: {formatPercent(row.known, data.coverage.stations)}"
+									class="from-signal-500 to-signal-300 h-full rounded-full bg-gradient-to-r"
+									style="width: {percent}"
 								></div>
 							</div>
 						</li>
@@ -96,193 +230,312 @@
 				</ul>
 			</Card>
 
-			<Card title="Dead ends">
-				<dl class="grid gap-4 sm:grid-cols-2">
-					<div>
-						<dt class="eyebrow">No station id (no photos possible)</dt>
-						<dd class="mt-1 text-2xl font-bold text-white">
-							{formatNumber(data.gaps.missing_station_id)}
-						</dd>
-					</div>
-					<div>
-						<dt class="eyebrow">No amenity known at all</dt>
-						<dd class="mt-1 text-2xl font-bold text-white">
-							{formatNumber(data.gaps.no_amenities_at_all)}
-						</dd>
-					</div>
-					<div>
-						<dt class="eyebrow">No opening hours</dt>
-						<dd class="mt-1 text-2xl font-bold text-white">
-							{formatNumber(data.gaps.no_hours_at_all)}
-						</dd>
-					</div>
-					<div>
-						<dt class="eyebrow">No additional info</dt>
-						<dd class="mt-1 text-2xl font-bold text-white">
-							{formatNumber(data.gaps.no_additional_info)}
-						</dd>
-					</div>
+			<Card title="Dead ends" icon={FluentWarning24Regular}>
+				<dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+					{#each gapRows as row (row.label)}
+						<div class="min-w-0 rounded-xl border border-white/8 bg-white/[0.035] p-3.5">
+							<dt class="eyebrow leading-snug">{row.label}</dt>
+							<dd class="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+								<span class="text-2xl font-bold tracking-tight text-white tabular-nums">
+									{formatNumber(row.value)}
+								</span>
+								<span class="text-[11px] text-white/45">
+									{formatPercent(row.value, data.coverage.stations)} of stations
+								</span>
+							</dd>
+						</div>
+					{/each}
 				</dl>
 			</Card>
 
-			<Card title="Operations coverage">
-				<dl class="grid gap-2 text-sm">
+			<Card title="Operations coverage" icon={FluentBuilding24Regular}>
+				<dl class="divide-y divide-white/8 text-sm">
 					{#each operationRows as row (row.label)}
-						<div class="flex items-center justify-between gap-3">
-							<dt class="text-white/65">{row.label}</dt>
-							<dd class="font-mono text-white/90">{formatNumber(row.value)}</dd>
+						<div
+							class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0"
+						>
+							<dt class="min-w-0 text-white/65">{row.label}</dt>
+							<dd class="flex shrink-0 items-baseline gap-2 font-mono text-white/90 tabular-nums">
+								{formatNumber(row.value)}
+								<span class="text-[11px] text-white/40">
+									{formatPercent(row.value, data.operations.stations)}
+								</span>
+							</dd>
 						</div>
 					{/each}
-					{#if data.operations.stale_90d > 0}
-						<div class="mt-2 border-t border-white/8 pt-2">
-							<Badge tone="warning"
-								>{formatNumber(data.operations.stale_90d)} stations on data older than 90 days</Badge
-							>
-						</div>
-					{/if}
 				</dl>
+				{#if data.operations.stale_90d > 0}
+					<div class="mt-4 border-t border-white/8 pt-3">
+						<Badge tone="warning" class="max-w-full text-left whitespace-normal">
+							{formatNumber(data.operations.stale_90d)} stations on data older than 90 days
+						</Badge>
+					</div>
+				{/if}
 			</Card>
 
-			<Card title="Categories and cities">
-				<div class="mb-4 flex flex-wrap gap-2">
-					{#each data.categories as row (row.category)}
-						<Badge tone="neutral">Cat {row.category}: {formatNumber(row.stations)}</Badge>
-					{/each}
-				</div>
-				<div class="overflow-x-auto">
-					<table class="w-full text-sm">
-						<thead>
-							<tr class="text-left text-xs text-white/55">
-								<th class="pb-2 font-medium">City</th>
-								<th class="pb-2 text-right font-medium">Stations</th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each data.cities as city (city.city)}
-								<tr class="border-t border-white/8">
-									<td class="py-1.5 text-white/80">{city.city}</td>
-									<td class="py-1.5 text-right font-mono text-white/60"
-										>{formatNumber(city.stations)}</td
-									>
-								</tr>
+			<Card title="Categories and cities" icon={FluentLocation24Regular} class="lg:col-span-2">
+				<div class="grid gap-5 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] xl:gap-8">
+					<div class="min-w-0">
+						<h3 class="eyebrow mb-3">Categories</h3>
+						<div class="flex flex-wrap gap-2">
+							{#each data.categories as row (row.category)}
+								<Badge tone="neutral">Cat {row.category}: {formatNumber(row.stations)}</Badge>
 							{/each}
-						</tbody>
-					</table>
+						</div>
+					</div>
+					<div class="min-w-0">
+						<h3 class="eyebrow mb-3">Stations by city</h3>
+						<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+						<div
+							role="region"
+							aria-label="Stations by city"
+							tabindex="0"
+							class="max-h-72 overflow-auto rounded-xl border border-white/8 bg-white/[0.02]"
+						>
+							<table class="w-full border-collapse text-sm">
+								<thead>
+									<tr>
+										<th
+											scope="col"
+											class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-left text-xs font-semibold text-white/55"
+										>
+											City
+										</th>
+										<th
+											scope="col"
+											class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-right text-xs font-semibold text-white/55"
+										>
+											Stations
+										</th>
+									</tr>
+								</thead>
+								<tbody>
+									{#each data.cities as city (city.city)}
+										<tr>
+											<th
+												scope="row"
+												class="border-b border-white/8 px-3 py-2 text-left font-normal break-words text-white/80 [overflow-wrap:anywhere]"
+											>
+												{city.city}
+											</th>
+											<td
+												class="border-b border-white/8 px-3 py-2 text-right font-mono whitespace-nowrap text-white/60 tabular-nums"
+											>
+												{formatNumber(city.stations)}
+											</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+					</div>
 				</div>
 			</Card>
 		</div>
 	</section>
 
-	<section class="mb-6">
-		<h2 class="mb-3 text-lg font-bold text-white">Community queue</h2>
-		<div class="grid gap-4 lg:grid-cols-2">
-			<Card title="Open edits by age">
-				<div class="mb-4 flex items-baseline gap-2">
-					<span class="text-3xl font-bold text-white">{formatNumber(data.ages.open)}</span>
+	<section id="review-queue" aria-labelledby="review-queue-heading" class="mb-12">
+		<div class="mb-4">
+			<p class="eyebrow mb-1.5">Section 02</p>
+			<h2 id="review-queue-heading" class="text-2xl font-bold tracking-tight text-white">
+				Review queue
+			</h2>
+			<p class="mt-1 max-w-2xl text-sm leading-relaxed text-white/55">
+				What is waiting for review, how old it is, and how quickly edits get handled.
+			</p>
+		</div>
+		<div class="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+			<Card title="Open edits by age" icon={FluentClock24Regular}>
+				<div class="mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+					<span class="text-3xl font-bold text-white tabular-nums">
+						{formatNumber(data.ages.open)}
+					</span>
 					<span class="text-sm text-white/55">pending</span>
 					{#if data.ages.oldest_age_days != null}
 						<span
 							class="ml-auto text-sm {data.ages.oldest_age_days > 7
 								? 'text-amber-300'
-								: 'text-white/55'}">oldest {formatNumber(data.ages.oldest_age_days)} days</span
+								: 'text-white/55'}"
 						>
+							oldest {formatNumber(data.ages.oldest_age_days)} days
+						</span>
 					{/if}
 				</div>
-				<ul class="grid gap-2 text-sm">
+				<ul class="grid gap-2.5 text-sm">
 					{#each ageRows as row (row.label)}
 						<li class="flex items-center gap-3">
-							<span class="w-20 shrink-0 text-white/60">{row.label}</span>
-							<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
+							<span class="w-20 shrink-0 text-xs text-white/60 sm:text-sm">{row.label}</span>
+							<div class="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/10">
 								<div
-									class="h-full rounded-full bg-signal-400"
+									class="bg-signal-400 h-full rounded-full"
 									style="width: {data.ages.open === 0
 										? '0%'
 										: `${Math.round((row.value / data.ages.open) * 100)}%`}"
 								></div>
 							</div>
-							<span class="w-8 text-right font-mono text-xs text-white/55">{row.value}</span>
+							<span class="w-8 shrink-0 text-right font-mono text-xs text-white/55 tabular-nums">
+								{formatNumber(row.value)}
+							</span>
 						</li>
 					{/each}
 				</ul>
 				{#if data.ages.stations_with_multiple_pending > 0}
-					<p class="mt-3 text-xs text-amber-300">
+					<p
+						class="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.07] px-3.5 py-3 text-xs leading-relaxed text-amber-200"
+					>
 						{data.ages.stations_with_multiple_pending} stations have more than one pending edit – approving
 						one may overwrite another.
 					</p>
 				{/if}
 			</Card>
 
-			<Card title="Review health">
-				<dl class="mb-4 grid gap-3 text-center sm:grid-cols-3">
-					<div>
-						<dt class="eyebrow">Approval rate</dt>
-						<dd class="mt-1 text-xl font-bold text-white">
+			<Card title="Review health" icon={FluentCheckmarkCircle24Regular}>
+				<dl class="mb-5 grid gap-3 text-center sm:grid-cols-3">
+					<div class="min-w-0 rounded-xl border border-white/8 bg-white/[0.035] px-3 py-3.5">
+						<dt class="eyebrow leading-snug">Approval rate</dt>
+						<dd class="mt-1.5 text-xl font-bold text-white tabular-nums">
 							{latencyValue(data.latency.approval_rate_pct, '%')}
 						</dd>
 					</div>
-					<div>
-						<dt class="eyebrow">Median review</dt>
-						<dd class="mt-1 text-xl font-bold text-white">
+					<div class="min-w-0 rounded-xl border border-white/8 bg-white/[0.035] px-3 py-3.5">
+						<dt class="eyebrow leading-snug">Median review</dt>
+						<dd class="mt-1.5 text-xl font-bold text-white tabular-nums">
 							{latencyValue(data.latency.median_review_hours, 'h')}
 						</dd>
 					</div>
-					<div>
-						<dt class="eyebrow">P90 review</dt>
-						<dd class="mt-1 text-xl font-bold text-white">
+					<div class="min-w-0 rounded-xl border border-white/8 bg-white/[0.035] px-3 py-3.5">
+						<dt class="eyebrow leading-snug">P90 review</dt>
+						<dd class="mt-1.5 text-xl font-bold text-white tabular-nums">
 							{latencyValue(data.latency.p90_review_hours, 'h')}
 						</dd>
 					</div>
 				</dl>
 				{#if data.throughput.length > 0}
-					<div class="overflow-x-auto">
-						<table class="w-full text-sm">
+					<h3 class="eyebrow mb-2.5">Review throughput</h3>
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+					<div
+						role="region"
+						aria-label="Weekly review throughput"
+						tabindex="0"
+						class="max-h-72 overflow-auto rounded-xl border border-white/8 bg-white/[0.02]"
+					>
+						<table class="w-full min-w-[20rem] border-collapse text-sm">
 							<thead>
-								<tr class="text-left text-xs text-white/55">
-									<th class="pb-2 font-medium">Week</th>
-									<th class="pb-2 text-right font-medium">Approved</th>
-									<th class="pb-2 text-right font-medium">Rejected</th>
+								<tr>
+									<th
+										scope="col"
+										class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-left text-xs font-semibold text-white/55"
+									>
+										Week
+									</th>
+									<th
+										scope="col"
+										class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-right text-xs font-semibold text-white/55"
+									>
+										Approved
+									</th>
+									<th
+										scope="col"
+										class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-right text-xs font-semibold text-white/55"
+									>
+										Rejected
+									</th>
 								</tr>
 							</thead>
 							<tbody>
 								{#each data.throughput.slice(-8) as week (week.week)}
-									<tr class="border-t border-white/8">
-										<td class="py-1.5 text-white/80">{week.week}</td>
-										<td class="py-1.5 text-right font-mono text-white/60">{week.approved}</td>
-										<td class="py-1.5 text-right font-mono text-white/60">{week.rejected}</td>
+									<tr>
+										<th
+											scope="row"
+											class="border-b border-white/8 px-3 py-2 text-left font-mono text-xs font-normal whitespace-nowrap text-white/80"
+										>
+											{week.week}
+										</th>
+										<td
+											class="border-b border-white/8 px-3 py-2 text-right font-mono text-white/60 tabular-nums"
+										>
+											{formatNumber(week.approved)}
+										</td>
+										<td
+											class="border-b border-white/8 px-3 py-2 text-right font-mono text-white/60 tabular-nums"
+										>
+											{formatNumber(week.rejected)}
+										</td>
 									</tr>
 								{/each}
 							</tbody>
 						</table>
 					</div>
 				{:else}
-					<p class="text-sm text-white/55">No edits reviewed yet.</p>
+					<p
+						class="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-sm text-white/50"
+					>
+						No edits reviewed yet.
+					</p>
 				{/if}
 			</Card>
 
-			<Card title="Edits by status">
-				<div class="overflow-x-auto">
-					<table class="w-full text-sm">
+			<Card title="Edits by status" icon={FluentDocumentBulletList24Regular}>
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+				<div
+					role="region"
+					aria-label="Edits by status"
+					tabindex="0"
+					class="max-h-72 overflow-auto rounded-xl border border-white/8 bg-white/[0.02]"
+				>
+					<table class="w-full min-w-[24rem] border-collapse text-sm">
 						<thead>
-							<tr class="text-left text-xs text-white/55">
-								<th class="pb-2 font-medium">Status</th>
-								<th class="pb-2 text-right font-medium">Edits</th>
-								<th class="pb-2 text-right font-medium">Oldest</th>
-								<th class="pb-2 text-right font-medium">Newest</th>
+							<tr>
+								<th
+									scope="col"
+									class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-left text-xs font-semibold text-white/55"
+								>
+									Status
+								</th>
+								<th
+									scope="col"
+									class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-right text-xs font-semibold text-white/55"
+								>
+									Edits
+								</th>
+								<th
+									scope="col"
+									class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-right text-xs font-semibold text-white/55"
+								>
+									Oldest
+								</th>
+								<th
+									scope="col"
+									class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-right text-xs font-semibold text-white/55"
+								>
+									Newest
+								</th>
 							</tr>
 						</thead>
 						<tbody>
 							{#each data.statuses as row (row.status)}
-								<tr class="border-t border-white/8">
-									<td class="py-1.5 text-white/80">{row.status}</td>
-									<td class="py-1.5 text-right font-mono text-white/60"
-										>{formatNumber(row.edits)}</td
+								<tr>
+									<th
+										scope="row"
+										class="border-b border-white/8 px-3 py-2 text-left font-medium break-words text-white/85 capitalize"
 									>
-									<td class="py-1.5 text-right font-mono text-xs text-white/55"
-										>{formatDay(row.oldest)}</td
+										{row.status}
+									</th>
+									<td
+										class="border-b border-white/8 px-3 py-2 text-right font-mono whitespace-nowrap text-white/60 tabular-nums"
 									>
-									<td class="py-1.5 text-right font-mono text-xs text-white/55"
-										>{formatDay(row.newest)}</td
+										{formatNumber(row.edits)}
+									</td>
+									<td
+										class="border-b border-white/8 px-3 py-2 text-right font-mono text-xs whitespace-nowrap text-white/55"
 									>
+										{formatDay(row.oldest)}
+									</td>
+									<td
+										class="border-b border-white/8 px-3 py-2 text-right font-mono text-xs whitespace-nowrap text-white/55"
+									>
+										{formatDay(row.newest)}
+									</td>
 								</tr>
 							{/each}
 						</tbody>
@@ -290,91 +543,184 @@
 				</div>
 			</Card>
 
-			<Card title="Top contributors">
+			<Card title="Top contributors" icon={FluentPeopleTeam24Regular}>
 				{#if data.contributors.length > 0}
-					<div class="overflow-x-auto">
-						<table class="w-full text-sm">
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+					<div
+						role="region"
+						aria-label="Top contributors"
+						tabindex="0"
+						class="max-h-80 overflow-auto rounded-xl border border-white/8 bg-white/[0.02]"
+					>
+						<table class="w-full min-w-[30rem] border-collapse text-sm">
 							<thead>
-								<tr class="text-left text-xs text-white/55">
-									<th class="pb-2 font-medium">Name</th>
-									<th class="pb-2 text-right font-medium">Pending</th>
-									<th class="pb-2 text-right font-medium">Approved</th>
-									<th class="pb-2 text-right font-medium">Rejected</th>
-									<th class="pb-2 text-right font-medium">Last</th>
+								<tr>
+									<th
+										scope="col"
+										class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-left text-xs font-semibold text-white/55"
+									>
+										Name
+									</th>
+									<th
+										scope="col"
+										class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-right text-xs font-semibold text-white/55"
+									>
+										Pending
+									</th>
+									<th
+										scope="col"
+										class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-right text-xs font-semibold text-white/55"
+									>
+										Approved
+									</th>
+									<th
+										scope="col"
+										class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-right text-xs font-semibold text-white/55"
+									>
+										Rejected
+									</th>
+									<th
+										scope="col"
+										class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-right text-xs font-semibold text-white/55"
+									>
+										Last
+									</th>
 								</tr>
 							</thead>
 							<tbody>
 								{#each data.contributors as person (person.id)}
-									<tr class="border-t border-white/8">
-										<td class="py-1.5 text-white/80">{person.name ?? 'Unnamed'}</td>
-										<td class="py-1.5 text-right font-mono text-white/60">{person.pending}</td>
-										<td class="py-1.5 text-right font-mono text-white/60">{person.approved}</td>
-										<td class="py-1.5 text-right font-mono text-white/60">{person.rejected}</td>
-										<td class="py-1.5 text-right font-mono text-xs text-white/55"
-											>{formatDay(person.last_submitted)}</td
+									<tr>
+										<th
+											scope="row"
+											class="max-w-[14rem] border-b border-white/8 px-3 py-2 text-left font-medium break-words text-white/85 [overflow-wrap:anywhere]"
 										>
+											{person.name ?? 'Unnamed'}
+										</th>
+										<td
+											class="border-b border-white/8 px-3 py-2 text-right font-mono text-white/60 tabular-nums"
+										>
+											{formatNumber(person.pending)}
+										</td>
+										<td
+											class="border-b border-white/8 px-3 py-2 text-right font-mono text-white/60 tabular-nums"
+										>
+											{formatNumber(person.approved)}
+										</td>
+										<td
+											class="border-b border-white/8 px-3 py-2 text-right font-mono text-white/60 tabular-nums"
+										>
+											{formatNumber(person.rejected)}
+										</td>
+										<td
+											class="border-b border-white/8 px-3 py-2 text-right font-mono text-xs whitespace-nowrap text-white/55"
+										>
+											{formatDay(person.last_submitted)}
+										</td>
 									</tr>
 								{/each}
 							</tbody>
 						</table>
 					</div>
 				{:else}
-					<p class="text-sm text-white/55">No contributions yet.</p>
+					<p
+						class="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-sm text-white/50"
+					>
+						No contributions yet.
+					</p>
 				{/if}
 			</Card>
 		</div>
 	</section>
 
-	<section>
-		<h2 class="mb-3 text-lg font-bold text-white">People</h2>
-		<div class="grid gap-4 lg:grid-cols-2">
-			<Card title="Accounts">
-				<dl class="grid gap-4 sm:grid-cols-2">
-					<div>
-						<dt class="eyebrow">Users</dt>
-						<dd class="mt-1 text-2xl font-bold text-white">{formatNumber(data.people.users)}</dd>
+	<section id="people" aria-labelledby="people-heading">
+		<div class="mb-4">
+			<p class="eyebrow mb-1.5">Section 03</p>
+			<h2 id="people-heading" class="text-2xl font-bold tracking-tight text-white">People</h2>
+			<p class="mt-1 max-w-2xl text-sm leading-relaxed text-white/55">
+				Who has an account and how the contributor base is growing.
+			</p>
+		</div>
+		<div class="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+			<Card title="Accounts" icon={FluentPerson24Regular}>
+				<dl class="grid gap-3 sm:grid-cols-2">
+					<div class="min-w-0 rounded-xl border border-white/8 bg-white/[0.035] p-3.5">
+						<dt class="eyebrow leading-snug">Users</dt>
+						<dd class="mt-1.5 text-2xl font-bold tracking-tight text-white tabular-nums">
+							{formatNumber(data.people.users)}
+						</dd>
 					</div>
-					<div>
-						<dt class="eyebrow">Admins</dt>
-						<dd class="mt-1 text-2xl font-bold text-white">{formatNumber(data.people.admins)}</dd>
+					<div class="min-w-0 rounded-xl border border-white/8 bg-white/[0.035] p-3.5">
+						<dt class="eyebrow leading-snug">Admins</dt>
+						<dd class="mt-1.5 text-2xl font-bold tracking-tight text-white tabular-nums">
+							{formatNumber(data.people.admins)}
+						</dd>
 					</div>
-					<div>
-						<dt class="eyebrow">Sessions signed in within 30 days</dt>
-						<dd class="mt-1 text-2xl font-bold text-white">
+					<div class="min-w-0 rounded-xl border border-white/8 bg-white/[0.035] p-3.5">
+						<dt class="eyebrow leading-snug">Sessions signed in within 30 days</dt>
+						<dd class="mt-1.5 text-2xl font-bold tracking-tight text-white tabular-nums">
 							{formatNumber(data.people.unexpired_sessions)}
 						</dd>
 					</div>
-					<div>
-						<dt class="eyebrow">People with a session</dt>
-						<dd class="mt-1 text-2xl font-bold text-white">
+					<div class="min-w-0 rounded-xl border border-white/8 bg-white/[0.035] p-3.5">
+						<dt class="eyebrow leading-snug">People with a session</dt>
+						<dd class="mt-1.5 text-2xl font-bold tracking-tight text-white tabular-nums">
 							{formatNumber(data.people.users_with_session)}
 						</dd>
 					</div>
 				</dl>
 			</Card>
 
-			<Card title="New users per week">
+			<Card title="New users per week" icon={FluentPeopleTeam24Regular}>
 				{#if data.growth.length > 0}
-					<div class="overflow-x-auto">
-						<table class="w-full text-sm">
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+					<div
+						role="region"
+						aria-label="New users per week"
+						tabindex="0"
+						class="max-h-80 overflow-auto rounded-xl border border-white/8 bg-white/[0.02]"
+					>
+						<table class="w-full min-w-[18rem] border-collapse text-sm">
 							<thead>
-								<tr class="text-left text-xs text-white/55">
-									<th class="pb-2 font-medium">Week</th>
-									<th class="pb-2 text-right font-medium">New users</th>
+								<tr>
+									<th
+										scope="col"
+										class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-left text-xs font-semibold text-white/55"
+									>
+										Week
+									</th>
+									<th
+										scope="col"
+										class="bg-ink-900 sticky top-0 z-10 border-b border-white/10 px-3 py-2.5 text-right text-xs font-semibold text-white/55"
+									>
+										New users
+									</th>
 								</tr>
 							</thead>
 							<tbody>
 								{#each data.growth.slice(-8) as week (week.week)}
-									<tr class="border-t border-white/8">
-										<td class="py-1.5 text-white/80">{week.week}</td>
-										<td class="py-1.5 text-right font-mono text-white/60">{week.new_users}</td>
+									<tr>
+										<th
+											scope="row"
+											class="border-b border-white/8 px-3 py-2 text-left font-mono text-xs font-normal whitespace-nowrap text-white/80"
+										>
+											{week.week}
+										</th>
+										<td
+											class="border-b border-white/8 px-3 py-2 text-right font-mono whitespace-nowrap text-white/60 tabular-nums"
+										>
+											{formatNumber(week.new_users)}
+										</td>
 									</tr>
 								{/each}
 							</tbody>
 						</table>
 					</div>
 				{:else}
-					<p class="text-sm text-white/55">No users yet.</p>
+					<p
+						class="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-sm text-white/50"
+					>
+						No users yet.
+					</p>
 				{/if}
 			</Card>
 		</div>

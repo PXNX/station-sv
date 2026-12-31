@@ -27,6 +27,28 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const changelog: ChangelogEntry[] = [
 	{
+		date: '2026-12-31',
+		title: 'A clearer layout across the atlas',
+		changes: [
+			{
+				kind: 'changed',
+				text: 'Every page has been reorganized: a focused search workspace, station pages built around facilities, and cleaner guides, favorites and account screens.'
+			},
+			{
+				kind: 'added',
+				text: 'Phones and tablets get a proper bottom navigation bar, while the sidebar and footer have a clearer structure.'
+			},
+			{
+				kind: 'changed',
+				text: 'The admin dashboard now leads with key numbers, section links and easier-to-read tables and review cards.'
+			},
+			{
+				kind: 'fixed',
+				text: 'The About page now credits the data sources actually used by the atlas.'
+			}
+		]
+	},
+	{
 		date: '2026-12-19',
 		title: 'Faster pages and a clearer queue',
 		changes: [

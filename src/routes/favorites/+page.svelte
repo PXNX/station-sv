@@ -10,7 +10,6 @@
 	import ConfirmDialog from '#lib/components/ui/ConfirmDialog.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
-	import Spinner from '#lib/components/ui/Spinner.svelte';
 	import { favorites } from '#lib/features/favorites/state.svelte';
 	import { getCachedStations, rememberStations } from '#lib/features/stations/station-cache';
 	import { network } from '#lib/features/network/online.svelte';
@@ -101,7 +100,12 @@
 </svelte:head>
 
 <div class="animate-fade-up">
-	<PageHeader title="Saved stations" icon={FluentEmojiGlowingStar} eyebrow="Your shortlist">
+	<PageHeader
+		title="Saved stations"
+		icon={FluentEmojiGlowingStar}
+		eyebrow="Your shortlist"
+		description="The stations you want to keep close at hand. Favorites stay on this device and work offline."
+	>
 		{#snippet actions()}
 			{#if visibleStations.length > 0}
 				<Button variant="danger" size="sm" onclick={() => (showClearDialog = true)}>
@@ -114,7 +118,7 @@
 
 	{#if isStale}
 		<div
-			class="alert alert-warning mb-5 flex flex-wrap items-center gap-3 border-amber-400/25 bg-amber-400/10 text-amber-100"
+			class="alert alert-warning mb-5 flex flex-wrap items-center gap-3 rounded-2xl border-amber-400/25 bg-amber-400/10 text-amber-100"
 		>
 			<FluentCloudOffline24Regular class="size-4 shrink-0" />
 			<span class="min-w-0 flex-1 text-sm">
@@ -132,15 +136,27 @@
 	{/if}
 
 	{#if isLoading}
-		<div class="flex justify-center py-16">
-			<div
-				class="flex items-center gap-3 rounded-full border border-white/10 bg-slate-900/70 px-6 py-3"
-			>
-				<Spinner />
-				<span class="text-sm font-medium text-white/80">Loading your stations…</span>
-			</div>
+		<div class="grid gap-3 xl:grid-cols-2" aria-label="Loading your stations" role="status">
+			{#each [0, 1] as index (index)}
+				<div class="bg-ink-900/55 flex items-center gap-4 rounded-2xl border border-white/10 p-4">
+					<div class="size-16 animate-pulse rounded-xl bg-white/8 sm:size-20"></div>
+					<div class="flex-1 space-y-2.5">
+						<div class="h-4 w-1/2 animate-pulse rounded bg-white/8"></div>
+						<div class="h-3 w-2/3 animate-pulse rounded bg-white/5"></div>
+						<div class="h-3 w-1/3 animate-pulse rounded bg-white/5"></div>
+					</div>
+				</div>
+			{/each}
+			<div class="sr-only">Loading your stations…</div>
 		</div>
 	{:else if visibleStations.length > 0}
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-white/50">
+			<p>
+				<span class="font-semibold text-white/80">{visibleStations.length}</span>
+				{visibleStations.length === 1 ? 'station' : 'stations'} saved on this device
+			</p>
+			<p>Stored locally · available offline</p>
+		</div>
 		<div class="stagger grid gap-3 xl:grid-cols-2">
 			{#each visibleStations as station (station.eva)}
 				<StationCard {station} />
@@ -160,7 +176,7 @@
 		<EmptyState
 			icon={FluentEmojiGlowingStar}
 			title="No favorites yet"
-			description="Tap the heart on a station to save it here."
+			description="Tap the heart on a station to save it here. Saved stations stay available offline."
 		>
 			<Button href={resolve('/')}>
 				Find a station
