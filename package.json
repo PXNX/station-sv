@@ -4,7 +4,7 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "dev": "bun --smol x vite dev --host",
+    "dev": "BUN_JSC_forceRAMSize=268435456 bun --smol x vite dev --host",
     "build": "bun --smol x vite build",
     "preview": "bun --smol x vite preview",
     "prepare": "bun --smol x svelte-kit sync || echo ''",
@@ -14,7 +14,7 @@
     "fmt": "bun --smol fmt --no-script --use-tabs --single-quote --print-width 100 --trailing-comma none --svelte",
     "format": "bun --smol run fmt",
     "lint": "bun --smol lint --no-script",
-    "dev:mock": "MOCK_DB=1 bun --smol x vite dev --mode mock --host",
+    "dev:mock": "BUN_JSC_forceRAMSize=268435456 MOCK_DB=1 bun --smol x vite dev --mode mock --host",
     "test:watch": "bun --smol x vitest --config vitest.config.ts",
     "validate:stations": "bun --smol tools/validate-station-data.ts",
     "sync:stations": "bun --smol tools/sync-station-data.ts",
