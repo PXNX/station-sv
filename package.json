@@ -44,14 +44,12 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/svelte": "^5.4.2",
     "@types/bun": "^1.5.0",
-    "@types/pg": "8.23.1",
     "arctic": "3.7.0",
     "daisyui": "5.8.3",
     "drizzle-kit": "0.31.11",
     "drizzle-orm": "0.45.4",
     "happy-dom": "^21.0.4",
     "oslo": "1.2.1",
-    "postgres": "4.3.0",
     "svelte": "5.60.2",
     "svelte-adapter-bun": "1.0.2",
     "svelte-cookie-consent": "3.0.2",
@@ -66,8 +64,7 @@
   },
   "dependencies": {
     "@iconify/svelte": "5.2.5",
-    "@oslojs/encoding": "^1.1.0",
-    "dotenv": "18.0.10"
+    "@oslojs/encoding": "^1.1.0"
   },
   "imports": {
     "#lib/*": "./src/lib/*"
