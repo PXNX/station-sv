@@ -3,3 +3,6 @@ node_modules/
 .svelte-kit
 .env
 .vercel
+
+# Test coverage
+/coverage
