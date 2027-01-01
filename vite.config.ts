@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
-import adapter from '@sveltejs/adapter-vercel';
+import adapterVercel from '@sveltejs/adapter-vercel';
+import adapterBun from '@sveltejs/adapter-bun';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig, type Plugin } from 'vite';
@@ -28,7 +29,7 @@ export default defineConfig(({ mode }) => ({
 	plugins: [
 		mode === 'mock' && mockDatabase(),
 		sveltekit({
-			adapter: adapter({ runtime: 'nodejs22.x' }),
+			adapter: process.env.VERCEL ? adapterVercel({ runtime: 'bun1.x' }) : adapterBun({ buildOptions: { compile: { aot: true } } }),
 			preprocess: vitePreprocess()
 		}),
 		tailwindcss(),
