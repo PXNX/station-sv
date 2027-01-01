@@ -21,7 +21,9 @@
 		"audit:stations": "bun --smol tools/audit-station-identifiers.ts",
 		"check:sources": "bun --smol tools/check-station-sources.ts",
 		"apply:station-corrections": "bun --smol tools/apply-station-data-corrections.ts",
-		"ci": "bun --smol run check && bun --smol run lint && bun --smol run test && bun --smol run build"
+		"ci": "bun --smol run check && bun --smol run lint && bun --smol run test && bun --smol run build",
+		"fmt:check": "bun --smol fmt --check --no-script --use-tabs --single-quote --print-width 100 --trailing-comma none --svelte",
+		"lint:fix": "bun --smol lint --fix --no-script"
 	},
 	"devDependencies": {
 		"@electric-sql/pglite": "^0.6.3",
@@ -68,5 +70,6 @@
 	},
 	"imports": {
 		"#lib/*": "./src/lib/*"
-	}
+	},
+	"packageManager": "bun@1.5.0"
 }
