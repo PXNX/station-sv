@@ -9,7 +9,7 @@ describe('CookieBanner', () => {
 		render(CookieBanner);
 
 		await screen.findByRole('region', { name: 'Cookie settings' });
-		await fireEvent.click(screen.getByRole('button', { name: 'Essential only' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Okay' }));
 
 		expect(screen.queryByRole('region', { name: 'Cookie settings' })).not.toBeInTheDocument();
 		expect(localStorage.getItem('station_cookie_consent')).toBe('essential');

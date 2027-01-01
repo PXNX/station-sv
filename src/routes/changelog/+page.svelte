@@ -7,7 +7,6 @@
 	import type { Tone } from '#lib/design/tokens';
 	import { formatLongDate } from '#lib/utils/format';
 	import FluentEmojiSparkles from '~icons/fluent-emoji/sparkles';
-	import FluentBookOpen24Regular from '~icons/fluent/book-open-24-regular';
 	import FluentHistory24Regular from '~icons/fluent/history-24-regular';
 
 	const tones: Record<ChangeKind, Tone> = {
@@ -143,12 +142,6 @@
 							{/each}
 						</ol>
 					</nav>
-				</Card>
-
-				<Card title="How to read this" icon={FluentBookOpen24Regular}>
-					<p class="text-xs leading-relaxed text-white/50">
-						Only changes you can notice in the app. Entries are grouped by day, newest first.
-					</p>
 				</Card>
 			</div>
 		</aside>

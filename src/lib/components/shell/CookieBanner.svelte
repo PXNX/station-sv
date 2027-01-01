@@ -39,12 +39,7 @@
 					</a>
 				</p>
 			</div>
-			<div class="flex shrink-0 gap-2">
-				<Button variant="ghost" size="sm" onclick={() => consent.choose('essential')}>
-					Essential only
-				</Button>
-				<Button size="sm" onclick={() => consent.choose('all')}>Okay</Button>
-			</div>
+			<Button size="sm" onclick={() => consent.choose('essential')}>Okay</Button>
 		</div>
 	</div>
 {/if}

@@ -174,13 +174,6 @@
 				active={isFavorite}
 				onclick={() => favorites.toggle(station.eva)}
 			/>
-			{#if data.user}
-				<IconButton
-					icon={FluentEdit24Regular}
-					label="Edit station details"
-					href={resolve('/(authorized)/station/[eva]/edit', { eva: String(station.eva) })}
-				/>
-			{/if}
 		</div>
 	</div>
 
@@ -210,7 +203,6 @@
 					{#if station.city}{station.city},
 					{/if}{station.country.toUpperCase()} · EVA {station.eva}
 				</p>
-				<p class="mt-1 text-sm text-white/45">{category.description}</p>
 
 				{#if unknownFields > 0}
 					<Alert tone="info" class="mt-5">
@@ -220,27 +212,6 @@
 						Help fill them in if you know.
 					</Alert>
 				{/if}
-
-				<div class="mt-6 flex flex-wrap gap-2">
-					{#if data.user}
-						<Button
-							variant="secondary"
-							size="sm"
-							href={resolve('/(authorized)/station/[eva]/edit', { eva: String(station.eva) })}
-						>
-							<FluentEdit24Regular class="size-4" />
-							Suggest an edit
-						</Button>
-					{/if}
-					{#if transports.length > 0}
-						<span
-							class="inline-flex items-center gap-2 rounded-xl border border-white/8 bg-white/[0.03] px-3 py-2 text-xs text-white/55"
-						>
-							<FluentDriveTrain24Regular class="size-4 text-white/45" />
-							{transports.length} transport {transports.length === 1 ? 'type' : 'types'} listed
-						</span>
-					{/if}
-				</div>
 			</div>
 
 			<!-- Photo -->
@@ -403,7 +374,7 @@
 					</div>
 					{#if station.station_id_ger}
 						<div>
-							<dt class="eyebrow">Station ID</dt>
+							<dt class="eyebrow">Railway-Stations ID</dt>
 							<dd class="mt-1 font-mono text-white/90">{station.station_id_ger}</dd>
 						</div>
 					{/if}

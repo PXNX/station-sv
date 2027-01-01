@@ -134,8 +134,8 @@
 			<div class="space-y-3 text-sm leading-relaxed text-white/65">
 				<p>
 					Station Atlas helps travelers find stations with the facilities that matter — warm places
-					to sleep, power outlets, WiFi and accessible toilets. It is built on open data and on what
-					travelers report from experience.
+					to sleep, power outlets, toilets and WiFi. It is built on open data and on what travelers
+					report from experience.
 				</p>
 				<p>
 					Everything is community-maintained: sign in to add or correct a detail, and an

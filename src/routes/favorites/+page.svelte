@@ -150,12 +150,11 @@
 			<div class="sr-only">Loading your stations…</div>
 		</div>
 	{:else if visibleStations.length > 0}
-		<div class="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-white/50">
+		<div class="mb-4 text-xs text-white/50">
 			<p>
 				<span class="font-semibold text-white/80">{visibleStations.length}</span>
 				{visibleStations.length === 1 ? 'station' : 'stations'} saved on this device
 			</p>
-			<p>Stored locally · available offline</p>
 		</div>
 		<div class="stagger grid gap-3 xl:grid-cols-2">
 			{#each visibleStations as station (station.eva)}

@@ -27,6 +27,20 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const changelog: ChangelogEntry[] = [
 	{
+		date: '2027-01-01',
+		title: 'Less filler, clearer pages',
+		changes: [
+			{
+				kind: 'changed',
+				text: 'The search start page gets straight to the search box; placeholder onboarding and repeated filter descriptions are gone.'
+			},
+			{
+				kind: 'changed',
+				text: 'Station pages no longer repeat edit actions or transport counts, and the favorites and changelog pages drop redundant helper notes.'
+			}
+		]
+	},
+	{
 		date: '2026-12-31',
 		title: 'A clearer layout across the atlas',
 		changes: [
